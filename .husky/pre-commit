@@ -1,0 +1,4 @@
+
+
+echo "[husky] running lint-staged..."
+npx lint-staged

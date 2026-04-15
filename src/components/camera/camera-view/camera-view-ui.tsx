@@ -1,0 +1,75 @@
+"use client";
+
+import React, { useState } from "react";
+import { TriangleAlert, X } from "lucide-react";
+import { ErrorMessages } from "@/types/components/camera";
+
+interface CameraViewUIProps {
+  playerRef: React.RefObject<HTMLVideoElement>;
+  canvasRef: React.RefObject<HTMLCanvasElement>;
+  containerRef: React.RefObject<HTMLDivElement>;
+  notSupported: boolean;
+  permissionDenied: boolean;
+  videoReadyCallback?: () => void;
+  errorMessages: ErrorMessages;
+}
+
+export const CameraViewUI = ({
+  playerRef,
+  canvasRef,
+  containerRef,
+  notSupported,
+  permissionDenied,
+  videoReadyCallback,
+  errorMessages,
+}: CameraViewUIProps) => {
+  return (
+    <div ref={containerRef} className="h-full bg-black overflow-hidden relative">
+      <div className="absolute left-0 top-0 h-svh w-full">
+        <WarningMessage message={errorMessages.noCameraAccessible!} show={notSupported} />
+        <WarningMessage message={errorMessages.permissionDenied!} show={permissionDenied} />
+        <video
+          className={"z-0 h-svh w-full transform object-cover"}
+          ref={playerRef}
+          id="video"
+          muted={true}
+          autoPlay={true}
+          playsInline={true}
+          onLoadedData={videoReadyCallback}
+        ></video>
+        <canvas className="hidden" ref={canvasRef} />
+      </div>
+    </div>
+  );
+};
+
+function WarningMessage({ message, show }: { message: string; show: boolean }) {
+  const [toShow, setShow] = useState(show);
+  return toShow ? (
+    <div className="rounded-md bg-yellow-50 p-4">
+      <div className="flex">
+        <div className="flex-shrink-0">
+          <TriangleAlert className="h-5 w-5 text-yellow-400" aria-hidden="true" />
+        </div>
+        <div className="ml-3">
+          <h3 className="text-sm font-medium text-yellow-800">Attention needed</h3>
+          <div className="mt-2 text-sm text-yellow-700">
+            <p>{message}</p>
+          </div>
+        </div>
+        <div className="ml-auto pl-3">
+          <div className="-mx-1.5 -my-1.5">
+            <button
+              type="button"
+              className="inline-flex rounded-md bg-yellow-50 p-1.5 text-yellow-500 hover:bg-yellow-100 focus:outline-none focus:ring-2 focus:ring-yellow-600 focus:ring-offset-2 focus:ring-offset-yellow-50"
+              onClick={() => setShow(false)}
+            >
+              <span className="sr-only">Dismiss</span>
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : null;
+}

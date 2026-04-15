@@ -1,0 +1,41 @@
+import { useState, useEffect } from "react";
+import { Home, Sparkles, LayoutGrid, Users, Tag, Settings } from "lucide-react";
+import { NavItem } from "@/types/components/cms";
+
+export const useCMS = () => {
+  const [isClient, setIsClient] = useState(false);
+  const [activeSection, setActiveSection] = useState("dashboard");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    const handleResize = () => {
+      if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("resize", handleResize);
+      handleResize();
+      return () => window.removeEventListener("resize", handleResize);
+    }
+  }, []);
+
+  const navItems: NavItem[] = [
+    { name: "Dashboard", icon: Home, key: "dashboard" },
+    { name: "Filters & Tones", icon: Sparkles, key: "filter" },
+    { name: "Photo Frames", icon: LayoutGrid, key: "frame" },
+    { name: "User Management", icon: Users, key: "users" },
+    { name: "Promotions", icon: Tag, key: "promo" },
+    { name: "Settings", icon: Settings, key: "settings" },
+  ];
+
+  return {
+    isClient,
+    activeSection,
+    setActiveSection,
+    isMobileMenuOpen,
+    setIsMobileMenuOpen,
+    navItems,
+  };
+};
