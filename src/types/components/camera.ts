@@ -35,7 +35,7 @@ export interface CameraContextType {
   activeDeviceId: string | undefined;
   images: string[];
   devices: MediaDeviceInfo[];
-  playerRef: React.RefObject<HTMLVideoElement | null>;
+  playerRef: React.RefObject<HTMLVideoElement>;
   canvasRef: React.RefObject<HTMLCanvasElement>;
   containerRef: React.RefObject<HTMLDivElement>;
   notSupported: boolean;

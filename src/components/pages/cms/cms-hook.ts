@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Home, Sparkles, LayoutGrid, Users, Tag, Settings } from "lucide-react";
 import { NavItem } from "@/types/components/cms";
+import { useLogout } from "@/hooks/use-query/use-auth";
 
 export const useCMS = () => {
   const [isClient, setIsClient] = useState(false);
@@ -27,8 +28,10 @@ export const useCMS = () => {
     { name: "Photo Frames", icon: LayoutGrid, key: "frame" },
     { name: "User Management", icon: Users, key: "users" },
     { name: "Promotions", icon: Tag, key: "promo" },
-    { name: "Settings", icon: Settings, key: "settings" },
+    { name: "Profile Settings", icon: Settings, key: "settings" },
   ];
+
+  const { mutate: logout } = useLogout();
 
   return {
     isClient,
@@ -37,5 +40,6 @@ export const useCMS = () => {
     isMobileMenuOpen,
     setIsMobileMenuOpen,
     navItems,
+    handleLogout: () => logout(),
   };
 };

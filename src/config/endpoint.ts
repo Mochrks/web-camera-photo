@@ -7,14 +7,18 @@
 const endpoint: Record<string, any> = {
   auth: {
     login: {
-      baseType: "auth",
       method: "post",
-      url: "/v1/login",
+      url: "/users/login",
     },
     logout: {
-      baseType: "auth",
       method: "post",
-      url: "/v1/logout",
+      url: "/users/logout",
+    },
+  },
+  dashboard: {
+    stats: {
+      method: "get",
+      url: "/dashboard/stats",
     },
   },
 };

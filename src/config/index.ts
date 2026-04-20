@@ -8,6 +8,7 @@ import { CustomError } from "@/types/api";
  */
 
 const convertToBaseTypeCode = (endpointName: string): string => {
+  if (!endpointName) return "";
   return BASE_TYPE_CODE_MAP[endpointName] || `/${endpointName}-service`;
 };
 
@@ -117,8 +118,10 @@ apiClient.interceptors.response.use(
       };
 
       if (error.response.status === 401 || error.response.status === 403) {
-        // Only clear if we are in the browser
-        if (typeof window !== "undefined") {
+        // Don't redirect/reload if the error is from the login endpoint itself
+        const isLoginEndpoint = error.config?.url?.includes("/login");
+
+        if (typeof window !== "undefined" && !isLoginEndpoint) {
           localStorage.clear();
           localStorage.setItem("Unautorized", (convertedData as any)?.message ?? "Expired Token");
           removeCookie("token");

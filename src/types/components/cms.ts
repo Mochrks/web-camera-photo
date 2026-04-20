@@ -13,4 +13,5 @@ export interface CMSUIProps {
   isMobileMenuOpen: boolean;
   setIsMobileMenuOpen: (open: boolean) => void;
   navItems: NavItem[];
+  handleLogout: () => void;
 }

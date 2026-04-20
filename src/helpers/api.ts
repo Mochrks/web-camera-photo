@@ -1,5 +1,5 @@
-import apiClient, { getBaseUrl, buildMockRequestConfig } from "@/services/config";
-import endpoint from "@/services/endpoint";
+import apiClient, { getBaseUrl, buildMockRequestConfig } from "@/config";
+import endpoint from "@/config/endpoint";
 import { EndpointConfig } from "@/types/api";
 
 /**
