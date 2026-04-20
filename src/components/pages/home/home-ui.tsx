@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { LandingCover } from "./components/landing-cover";
 
 import { HomeUIProps } from "@/types/components/home";
+import { APP_AUTHOR } from "@/utils/version";
 
 export const HomeUI = ({ handleStart }: HomeUIProps) => {
   return (
@@ -30,7 +31,7 @@ export const HomeUI = ({ handleStart }: HomeUIProps) => {
             rel="noopener noreferrer"
             className="text-white hover:text-indigo-400 transition-colors underline underline-offset-4"
           >
-            THE SQUAD KICAU MANIA
+            {APP_AUTHOR}
           </a>
         </p>
       </footer>

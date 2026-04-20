@@ -1,22 +1,108 @@
-import { useDashboardStats } from "@/hooks/use-queries/use-dashboard-stats";
-import { Sparkles, LayoutGrid, Camera, Share2, TrendingUp } from "lucide-react";
+import {
+  Users,
+  Camera,
+  Image as ImageIcon,
+  TrendingUp,
+  DollarSign,
+  Clock,
+  CheckCircle2,
+  Sparkles,
+  LayoutGrid,
+  Share2,
+} from "lucide-react";
 
 export const useDashboard = () => {
-  const { data: stats, isLoading, isError, error } = useDashboardStats();
+  // Mock data for initial development
+  const stats = [
+    {
+      label: "Total Filters",
+      value: "24",
+      icon: Sparkles,
+      color: "text-indigo-600",
+      bg: "bg-indigo-50",
+      change: "+2 new this week",
+    },
+    {
+      label: "Active Frames",
+      value: "12",
+      icon: LayoutGrid,
+      color: "text-emerald-600",
+      bg: "bg-emerald-50",
+      change: "All systems online",
+    },
+    {
+      label: "Total Sessions",
+      value: "1,284",
+      icon: Camera,
+      color: "text-amber-600",
+      bg: "bg-amber-50",
+      change: "+12.5% increase",
+    },
+    {
+      label: "User Shares",
+      value: "5,492",
+      icon: Share2,
+      color: "text-rose-600",
+      bg: "bg-rose-50",
+      change: "+18.2% vs last month",
+    },
+  ];
 
-  const iconMap: Record<string, any> = {
-    "Total Filters": { icon: Sparkles, color: "text-indigo-600", bg: "bg-indigo-50" },
-    "Active Frames": { icon: LayoutGrid, color: "text-emerald-600", bg: "bg-emerald-50" },
-    "Total Sessions": { icon: Camera, color: "text-amber-600", bg: "bg-amber-50" },
-    "User Shares": { icon: Share2, color: "text-rose-600", bg: "bg-rose-50" },
-  };
+  const recentTransactions = [
+    {
+      id: "TRX-001",
+      user: "Alex Johnson",
+      email: "alex@example.com",
+      amount: "$25.00",
+      status: "Success",
+      date: "2 mins ago",
+      package: "Classic Pack",
+    },
+    {
+      id: "TRX-002",
+      user: "Sarah Miller",
+      email: "sarah.m@example.com",
+      amount: "$45.00",
+      status: "Success",
+      date: "15 mins ago",
+      package: "Premium Bundle",
+    },
+    {
+      id: "TRX-003",
+      user: "Michael Chen",
+      email: "m.chen@example.com",
+      amount: "$25.00",
+      status: "Pending",
+      date: "45 mins ago",
+      package: "Classic Pack",
+    },
+    {
+      id: "TRX-004",
+      user: "Emma Wilson",
+      email: "emma.w@example.com",
+      amount: "$60.00",
+      status: "Success",
+      date: "1 hour ago",
+      package: "VVIP Experience",
+    },
+    {
+      id: "TRX-005",
+      user: "David Brown",
+      email: "d.brown@example.com",
+      amount: "$25.00",
+      status: "Failed",
+      date: "3 hours ago",
+      package: "Classic Pack",
+    },
+  ];
 
   return {
     stats,
-    isLoading,
-    isError,
-    error,
-    iconMap,
+    recentTransactions,
     TrendingUp,
+    Clock,
+    CheckCircle2,
+    isLoading: false,
+    isError: false,
   };
 };

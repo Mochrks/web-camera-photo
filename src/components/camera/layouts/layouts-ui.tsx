@@ -2,7 +2,8 @@
 
 import React from "react";
 import { drawText, drawImage, drawFrame } from "@/utils/canvas-utils";
-import { BaseLayout, LayoutProps } from "./base-layout";
+import { BaseLayout } from "./base-layout";
+import { LayoutProps } from "@/types/components/camera";
 
 // Helper for complex gradients
 const applyGradient = (

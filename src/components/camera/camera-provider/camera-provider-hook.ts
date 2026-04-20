@@ -7,7 +7,7 @@ export const useCameraProviderLogic = () => {
   const [numberOfCameras, setNumberOfCameras] = useState(0);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
 
-  const playerRef = useRef<HTMLVideoElement | null>(null);
+  const playerRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [notSupported, setNotSupported] = useState<boolean>(false);

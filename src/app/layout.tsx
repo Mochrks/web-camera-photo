@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "@/styles/globals.css";
+import React from "react";
 import { CameraProvider } from "@/components/camera/camera-provider/index";
 import { AlertProvider } from "@/context/alert/AlertContext";
 import StoreProvider from "@/store/StoreProvider";
+import QueryProvider from "@/providers/query-provider";
+import { ThemeProvider } from "@/providers/theme-provider";
+import { Toaster } from "sonner";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -47,12 +51,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
         <StoreProvider>
-          <AlertProvider>
-            <CameraProvider>{children}</CameraProvider>
-          </AlertProvider>
+          <QueryProvider>
+            <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+              <AlertProvider>
+                <CameraProvider>{children}</CameraProvider>
+              </AlertProvider>
+              <Toaster position="top-center" richColors />
+            </ThemeProvider>
+          </QueryProvider>
         </StoreProvider>
       </body>
     </html>
