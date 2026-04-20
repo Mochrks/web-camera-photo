@@ -116,3 +116,5 @@ src/
 ├── types/            # Centralized TypeScript definitions
 └── utils/            # Shared utility functions (Canvas, cn, etc.)
 ```
+
+development
