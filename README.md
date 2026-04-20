@@ -117,4 +117,4 @@ src/
 └── utils/            # Shared utility functions (Canvas, cn, etc.)
 ```
 
-## Dev
+## Development
