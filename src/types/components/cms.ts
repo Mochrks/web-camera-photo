@@ -6,12 +6,12 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
-export interface CMSUIProps {
+export interface CmsUIProps {
   isClient: boolean;
-  activeSection: string;
-  setActiveSection: (section: string) => void;
-  isMobileMenuOpen: boolean;
-  setIsMobileMenuOpen: (open: boolean) => void;
-  navItems: NavItem[];
-  handleLogout: () => void;
+  activeSection?: string;
+  isMobileMenuOpen?: boolean;
+  setIsMobileMenuOpen?: (open: boolean) => void;
+  navItems?: NavItem[];
+  handleLogout?: () => void;
+  user?: any;
 }

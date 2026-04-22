@@ -1,7 +1,7 @@
 "use client";
 
 import { useCMS } from "./cms-hook";
-import { CMSUI } from "./cms-ui";
+import { CmsUI } from "./cms-ui";
 
 /**
  * CMS Page Component
@@ -9,5 +9,5 @@ import { CMSUI } from "./cms-ui";
  */
 export default function CMS() {
   const logic = useCMS();
-  return <CMSUI {...logic} />;
+  return <CmsUI {...logic} />;
 }

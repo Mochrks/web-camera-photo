@@ -3,10 +3,21 @@ import { getCookie, removeCookie } from "@/helpers/cookie";
 
 import { AuthState, User } from "@/types/store/auth";
 
+const getUserFromStorage = (): User | null => {
+  if (typeof window === "undefined") return null;
+  const storedUser = localStorage.getItem("user");
+  if (!storedUser) return null;
+  try {
+    return JSON.parse(storedUser);
+  } catch (error) {
+    return null;
+  }
+};
+
 const initialState: AuthState = {
-  user: null,
+  user: getUserFromStorage(),
   token: typeof window !== "undefined" ? (getCookie("token") ?? null) : null,
-  isAuthenticated: false,
+  isAuthenticated: typeof window !== "undefined" ? !!getCookie("token") : false,
   isLoading: false,
 };
 
@@ -21,6 +32,9 @@ export const authSlice = createSlice({
       state.user = action.payload.user;
       state.token = action.payload.token;
       state.isAuthenticated = true;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("user", JSON.stringify(action.payload.user));
+      }
     },
     logout: (state) => {
       state.user = null;
@@ -28,6 +42,9 @@ export const authSlice = createSlice({
       state.isAuthenticated = false;
       removeCookie("token");
       removeCookie("userId");
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("user");
+      }
     },
   },
 });

@@ -6,24 +6,21 @@ import { useLogin } from "@/hooks/use-query/use-auth";
 import { loginSchema, LoginFormValues } from "./login-schema";
 
 export const useLoginPage = () => {
-  const { mutate: login, isPending } = useLogin();
+  const { mutate: login, isPending: isLoginPending } = useLogin();
 
-  const form = useForm<LoginFormValues>({
+  const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     mode: "onChange",
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   });
 
-  function onSubmit(values: LoginFormValues) {
+  function onSubmitLogin(values: LoginFormValues) {
     login(values);
   }
 
   return {
-    form,
-    onSubmit,
-    isPending,
+    loginForm,
+    onSubmitLogin,
+    isLoading: isLoginPending,
   };
 };
