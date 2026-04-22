@@ -1,8 +1,11 @@
 export interface User {
-  id: string;
+  id: string | number;
   name: string;
   email: string;
   role: string;
+  isActive?: boolean;
+  createdDate?: string;
+  lastLoginAt?: string | null;
 }
 
 export interface AuthState {

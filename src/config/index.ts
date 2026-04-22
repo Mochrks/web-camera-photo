@@ -119,9 +119,12 @@ apiClient.interceptors.response.use(
 
       if (error.response.status === 401 || error.response.status === 403) {
         // Don't redirect/reload if the error is from the login endpoint itself
-        const isLoginEndpoint = error.config?.url?.includes("/login");
+        const isAuthEndpoint =
+          error.config?.url?.includes("/login") || error.config?.url?.includes("/register");
+        const isAtLoginPage =
+          typeof window !== "undefined" && window.location.pathname === "/login";
 
-        if (typeof window !== "undefined" && !isLoginEndpoint) {
+        if (typeof window !== "undefined" && !isAuthEndpoint && !isAtLoginPage) {
           localStorage.clear();
           localStorage.setItem("Unautorized", (convertedData as any)?.message ?? "Expired Token");
           removeCookie("token");

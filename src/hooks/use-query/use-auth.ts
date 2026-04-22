@@ -1,11 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { authService } from "@/services/auth.service";
-import { LoginRequest } from "@/types/services/auth";
+import { LoginRequest, LoginResponse } from "@/types/services/auth";
 import { setCookie } from "@/helpers/cookie";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useDispatch } from "react-redux";
 import { setCredentials, logout as logoutAction } from "@/store/slices/authSlice";
+import { AxiosError } from "axios";
 
 /**
  * Hook for authentication operations
@@ -16,9 +17,9 @@ export const useLogin = () => {
 
   return useMutation({
     mutationFn: (payload: LoginRequest) => authService.login(payload),
-    onSuccess: (response: any) => {
+    onSuccess: (response: LoginResponse) => {
       // The user provided structure: { success: true, message: "...", data: { token: "...", user: { ... } } }
-      const { token, user } = response.data;
+      const { token, user } = response?.data;
 
       // Store in Redux
       dispatch(setCredentials({ token, user }));
@@ -34,9 +35,11 @@ export const useLogin = () => {
       // Redirect to CMS dashboard
       router.push("/cms");
     },
-    onError: (error: any) => {
-      const message = error?.message || "Login failed. Please check your credentials.";
-      toast.error(message);
+    onError: (error: AxiosError<{ message: string }>) => {
+      const serverMessage = error?.response?.data?.message;
+      const axiosMessage = error?.message;
+
+      toast.error(serverMessage || axiosMessage || "Login failed. Please check your credentials.");
     },
   });
 };

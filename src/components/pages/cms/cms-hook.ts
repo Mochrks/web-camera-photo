@@ -1,11 +1,15 @@
-import { useState, useEffect } from "react";
+"use client";
+
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Home, Sparkles, LayoutGrid, Users, Tag, Settings } from "lucide-react";
 import { NavItem } from "@/types/components/cms";
 import { useLogout } from "@/hooks/use-query/use-auth";
+import { useSelector } from "react-redux";
+import { RootState } from "@/store";
 
 export const useCMS = () => {
+  const { user } = useSelector((state: RootState) => state.auth);
   const [isClient, setIsClient] = useState(false);
-  const [activeSection, setActiveSection] = useState("dashboard");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -22,24 +26,30 @@ export const useCMS = () => {
     }
   }, []);
 
-  const navItems: NavItem[] = [
-    { name: "Dashboard", icon: Home, key: "dashboard" },
-    { name: "Filters & Tones", icon: Sparkles, key: "filter" },
-    { name: "Photo Frames", icon: LayoutGrid, key: "frame" },
-    { name: "User Management", icon: Users, key: "users" },
-    { name: "Promotions", icon: Tag, key: "promo" },
-    { name: "Profile Settings", icon: Settings, key: "settings" },
-  ];
+  const navItems = useMemo<NavItem[]>(
+    () => [
+      { name: "Dashboard", icon: Home, key: "dashboard" },
+      { name: "Filters & Tones", icon: Sparkles, key: "filter" },
+      { name: "Photo Frames", icon: LayoutGrid, key: "frame" },
+      { name: "User Management", icon: Users, key: "users" },
+      { name: "Promotions", icon: Tag, key: "promo" },
+      { name: "Profile Settings", icon: Settings, key: "settings" },
+    ],
+    []
+  );
 
   const { mutate: logout } = useLogout();
 
+  const handleLogout = useCallback(() => {
+    logout();
+  }, [logout]);
+
   return {
+    user,
     isClient,
-    activeSection,
-    setActiveSection,
     isMobileMenuOpen,
     setIsMobileMenuOpen,
     navItems,
-    handleLogout: () => logout(),
+    handleLogout,
   };
 };

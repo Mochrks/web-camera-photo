@@ -1,5 +1,6 @@
 "use client";
 
+// Triggering re-scan for file rename
 import { useUser } from "./user-hook";
 import { UserUI } from "./user-ui";
 

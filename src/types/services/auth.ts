@@ -3,15 +3,38 @@ export interface LoginRequest {
   password?: string;
 }
 
-export interface User {
-  id: string;
+export interface RegisterRequest {
   email: string;
-  name?: string;
-  role?: string;
+  name: string;
+  password?: string;
+  role: "SUPER_ADMIN" | "ADMIN";
+}
+
+export interface ChangePasswordRequest {
+  currentPassword?: string;
+  newPassword?: string;
+}
+
+export interface User {
+  id: number;
+  email: string;
+  name: string;
+  role: "SUPER_ADMIN" | "ADMIN";
+  isActive: boolean;
+  createdDate: string;
+  lastLoginAt: string | null;
 }
 
 export interface LoginResponse {
-  token: string;
-  user: User;
-  message?: string;
+  success: boolean;
+  message: string;
+  data: {
+    token: string;
+    user: User;
+  };
+}
+
+export interface GenericResponse {
+  success: boolean;
+  message: string;
 }

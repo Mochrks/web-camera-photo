@@ -4,12 +4,11 @@ import { LayoutSelector } from "./components/layout-selector";
 import Camera from "@/components/camera/main";
 import * as Layouts from "@/components/camera/layouts";
 import { Button } from "@/components/ui/button";
-import Confetti from "@/components/ui/confetti";
+import Confetti, { ConfettiRef } from "@/components/ui/confetti";
 import { Download, Play, Printer, Settings2, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { AdvancedEditor } from "./components/advanced-editor";
 import { RefObject } from "react";
-import { ConfettiRef } from "@/components/ui/confetti";
 
 interface CaptureUIProps {
   selectedLayout: number | null;

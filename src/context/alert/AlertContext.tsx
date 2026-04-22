@@ -1,8 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import React, { createContext, useContext, useState, useCallback, ReactNode, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, CheckCircle2, Info, XCircle, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, XCircle } from "lucide-react";
 
 /**
  * Alert Types and Context Definition
@@ -23,7 +23,7 @@ export const useAlert = () => {
 /**
  * Alert Provider Component
  */
-export const AlertProvider = ({ children }: { children: ReactNode }) => {
+export const AlertProvider = ({ children }: Readonly<{ children: ReactNode }>) => {
   const [alert, setAlert] = useState<AlertState>({
     isOpen: false,
     type: "info",
@@ -38,8 +38,37 @@ export const AlertProvider = ({ children }: { children: ReactNode }) => {
     setAlert((prev) => ({ ...prev, isOpen: false }));
   }, []);
 
+  // SonarQube: Memoize context value to prevent unnecessary re-renders
+  const contextValue = useMemo(() => ({ showAlert, hideAlert }), [showAlert, hideAlert]);
+
+  // SonarQube: Simplified style lookup instead of nested ternaries
+  const alertConfig = useMemo(() => {
+    switch (alert.type) {
+      case "success":
+        return {
+          icon: <CheckCircle2 className="w-6 h-6" />,
+          classes: "bg-emerald-100 text-emerald-600",
+        };
+      case "error":
+        return {
+          icon: <XCircle className="w-6 h-6" />,
+          classes: "bg-rose-100 text-rose-600",
+        };
+      case "warning":
+        return {
+          icon: <AlertCircle className="w-6 h-6" />,
+          classes: "bg-amber-100 text-amber-600",
+        };
+      default:
+        return {
+          icon: <Info className="w-6 h-6" />,
+          classes: "bg-blue-100 text-blue-600",
+        };
+    }
+  }, [alert.type]);
+
   return (
-    <AlertContext.Provider value={{ showAlert, hideAlert }}>
+    <AlertContext.Provider value={contextValue}>
       {children}
 
       <AnimatePresence>
@@ -53,21 +82,8 @@ export const AlertProvider = ({ children }: { children: ReactNode }) => {
             >
               <div className="p-6">
                 <div className="flex items-start gap-4">
-                  <div
-                    className={`p-2 rounded-full ${
-                      alert.type === "success"
-                        ? "bg-emerald-100 text-emerald-600"
-                        : alert.type === "error"
-                          ? "bg-rose-100 text-rose-600"
-                          : alert.type === "warning"
-                            ? "bg-amber-100 text-amber-600"
-                            : "bg-blue-100 text-blue-600"
-                    }`}
-                  >
-                    {alert.type === "success" && <CheckCircle2 className="w-6 h-6" />}
-                    {alert.type === "error" && <XCircle className="w-6 h-6" />}
-                    {alert.type === "warning" && <AlertCircle className="w-6 h-6" />}
-                    {alert.type === "info" && <Info className="w-6 h-6" />}
+                  <div className={`p-2 rounded-full ${alertConfig.classes}`}>
+                    {alertConfig.icon}
                   </div>
 
                   <div className="flex-1 min-w-0">
