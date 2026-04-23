@@ -19,7 +19,7 @@ export const useLogin = () => {
     mutationFn: (payload: LoginRequest) => authService.login(payload),
     onSuccess: (response: LoginResponse) => {
       // The user provided structure: { success: true, message: "...", data: { token: "...", user: { ... } } }
-      const { token, user } = response?.data;
+      const { token, user } = response.data;
 
       // Store in Redux
       dispatch(setCredentials({ token, user }));

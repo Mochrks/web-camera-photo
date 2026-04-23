@@ -1,6 +1,15 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { Loader2, AlertCircle, MoreHorizontal, ArrowUpRight, Sparkles } from "lucide-react";
+import {
+  Loader2,
+  AlertCircle,
+  MoreHorizontal,
+  ArrowUpRight,
+  Sparkles,
+  LayoutGrid,
+  Search,
+  Filter,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -11,15 +20,38 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DataTable } from "@/components/shared/data-table";
+import { Input } from "@/components/ui/input";
 
 interface DashboardUIProps {
   stats: any[];
   recentTransactions: any[];
+  allTransactions: any[];
+  transactionColumns: any[];
   isLoading: boolean;
   isError: boolean;
   TrendingUp: any;
   Clock: any;
   CheckCircle2: any;
+  isTransactionDialogOpen: boolean;
+  setIsTransactionDialogOpen: (open: boolean) => void;
+  dateRange: string;
+  setDateRange: (range: string) => void;
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
+  transactionPage: number;
+  setTransactionPage: (page: number) => void;
+  transactionLimit: number;
+  setTransactionLimit: (limit: number) => void;
+  totalTransactionPages: number;
+  paginatedTransactions: any[];
 }
 
 export const DashboardUI = ({
@@ -29,22 +61,45 @@ export const DashboardUI = ({
   isError,
   TrendingUp: TrendingIcon,
   Clock: ClockIcon,
-  CheckCircle2: CheckIcon,
+  isTransactionDialogOpen,
+  setIsTransactionDialogOpen,
+  dateRange,
+  setDateRange,
+  searchTerm,
+  setSearchTerm,
+  transactionPage,
+  setTransactionPage,
+  transactionLimit,
+  setTransactionLimit,
+  totalTransactionPages,
+  paginatedTransactions,
+  allTransactions,
+  transactionColumns,
 }: DashboardUIProps) => {
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center text-neutral-500">
-        <Loader2 className="w-8 h-8 animate-spin mr-2" />
-        <span>Loading dashboard stats...</span>
+      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
+        <p className="text-neutral-500 font-medium animate-pulse">Loading dashboard data...</p>
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="flex h-64 items-center justify-center text-red-500">
-        <AlertCircle className="w-8 h-8 mr-2" />
-        <span>Error loading dashboard metrics</span>
+      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4 p-8 bg-rose-50 dark:bg-rose-500/10 rounded-3xl border border-rose-100 dark:border-rose-500/20">
+        <AlertCircle className="w-12 h-12 text-rose-500" />
+        <div className="text-center">
+          <h3 className="text-lg font-bold text-rose-900 dark:text-rose-100">
+            Failed to load data
+          </h3>
+          <p className="text-rose-600/70 dark:text-rose-400/70 text-sm max-w-md mt-2">
+            Something went wrong while fetching your studio stats. Please try refreshing the page.
+          </p>
+        </div>
+        <Button className="bg-rose-600 hover:bg-rose-700 text-white rounded-xl mt-2 px-8">
+          Retry Again
+        </Button>
       </div>
     );
   }
@@ -62,11 +117,29 @@ export const DashboardUI = ({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" className="rounded-xl h-10 px-4">
-            <ClockIcon className="w-4 h-4 mr-2 text-neutral-500" />
-            Last 30 Days
-          </Button>
-          <Button className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl h-10 px-4 shadow-lg shadow-indigo-200 dark:shadow-none">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="rounded-xl h-10 px-4">
+                <ClockIcon className="w-4 h-4 mr-2 text-neutral-500" />
+                {dateRange}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="rounded-xl p-2 w-48 shadow-2xl border-neutral-100"
+            >
+              {["Today", "Last 7 Days", "Last 30 Days", "This Month", "Last Month"].map((range) => (
+                <DropdownMenuItem
+                  key={range}
+                  onClick={() => setDateRange(range)}
+                  className="rounded-lg cursor-pointer font-medium py-2.5"
+                >
+                  {range}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl h-10 px-4 shadow-lg shadow-indigo-200 dark:shadow-none font-bold">
             Export Report
           </Button>
         </div>
@@ -80,6 +153,7 @@ export const DashboardUI = ({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
+            className="border border-neutral-200 dark:border-neutral-800 rounded-xl"
           >
             <Card className="border-none shadow-sm bg-white dark:bg-neutral-900 overflow-hidden group hover:shadow-md transition-shadow">
               <CardContent className="p-6">
@@ -120,9 +194,6 @@ export const DashboardUI = ({
               <div className="w-1.5 h-5 bg-indigo-600 rounded-full" />
               Recent Transactions
             </CardTitle>
-            <Button variant="ghost" size="icon" className="rounded-full">
-              <MoreHorizontal className="w-5 h-5 text-neutral-400" />
-            </Button>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
@@ -184,6 +255,7 @@ export const DashboardUI = ({
               <Button
                 variant="link"
                 className="text-indigo-600 dark:text-indigo-400 font-bold text-sm"
+                onClick={() => setIsTransactionDialogOpen(true)}
               >
                 View All Transactions
               </Button>
@@ -228,20 +300,79 @@ export const DashboardUI = ({
             </div>
           </Card>
 
-          <Card className="border-none shadow-sm bg-indigo-600 dark:bg-indigo-700 rounded-3xl overflow-hidden p-6 text-white text-center">
-            <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <TrendingIcon className="w-6 h-6" />
+          <Card className="border-none shadow-xl bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl overflow-hidden p-6 text-white">
+            <div className="flex items-start justify-between mb-6">
+              <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center">
+                <LayoutGrid className="w-6 h-6" />
+              </div>
+              <Badge className="bg-white/20 backdrop-blur-md border-none text-[10px] font-bold">
+                SYSTEM LIVE
+              </Badge>
             </div>
-            <h3 className="font-bold text-lg mb-2">Ready for update?</h3>
-            <p className="text-white/80 text-sm mb-6">
-              Explore the new features in version 2.0 with enhanced analytics.
+            <h3 className="font-bold text-xl mb-1">Studio Health</h3>
+            <p className="text-white/70 text-xs mb-6 font-medium leading-relaxed">
+              Real-time monitoring of your booth infrastructure and cloud assets.
             </p>
-            <Button className="w-full bg-white text-indigo-600 hover:bg-white/90 rounded-xl font-bold py-6">
-              Upgrade Now
-            </Button>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/60">
+                  <span>Cloud Storage</span>
+                  <span>72% Used</span>
+                </div>
+                <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div className="w-[72%] h-full bg-white rounded-full shadow-[0_0_8px_white]" />
+                </div>
+              </div>
+            </div>
           </Card>
         </div>
       </div>
+
+      {/* Transaction History Dialog */}
+      <Dialog open={isTransactionDialogOpen} onOpenChange={setIsTransactionDialogOpen}>
+        <DialogContent className="max-w-5xl h-[85vh] flex flex-col p-0 overflow-hidden rounded-[2rem] border-none shadow-2xl">
+          <DialogHeader className="px-8 py-8 border-b bg-neutral-50/50 dark:bg-neutral-900/50 backdrop-blur-xl">
+            <div className="flex items-center justify-between">
+              <div className="space-y-1.5">
+                <DialogTitle className="text-3xl font-black flex items-center gap-3">
+                  <div className="p-2.5 bg-indigo-600 rounded-2xl shadow-lg shadow-indigo-200">
+                    <TrendingIcon className="w-6 h-6 text-white" />
+                  </div>
+                  Transaction History
+                </DialogTitle>
+                <p className="text-xs text-neutral-400 font-bold uppercase tracking-widest pl-14">
+                  Complete logs of all studio package purchases
+                </p>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto bg-white dark:bg-neutral-900 px-8 py-4 custom-scrollbar">
+            <DataTable
+              title="Full Transaction Logs"
+              columns={transactionColumns}
+              data={paginatedTransactions}
+              isLoading={false}
+              onSearch={setSearchTerm}
+              searchPlaceholder="Search by transaction ID or user..."
+              pagination={{
+                currentPage: transactionPage,
+                totalPages: totalTransactionPages,
+                onPageChange: setTransactionPage,
+                pageSize: transactionLimit,
+                onPageSizeChange: setTransactionLimit,
+                totalLabel: "transactions found",
+              }}
+              emptyState={{
+                title: "No transactions found",
+                description:
+                  "Try adjusting your search or filters to find what you're looking for.",
+              }}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

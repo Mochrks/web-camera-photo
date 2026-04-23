@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: false,
   images: {
-    domains: ["photoshopdesire.com"],
+    domains: ["photoshopdesire.com", "images.unsplash.com"],
   },
 };
 

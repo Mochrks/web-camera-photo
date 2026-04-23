@@ -13,7 +13,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Search, Plus } from "lucide-react";
+import { Loader2, Search, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import Image from "next/image";
 
 export interface DataTableColumn<T> {
@@ -35,9 +42,11 @@ interface DataTableProps<T> {
   readonly onSearch?: (value: string) => void;
   readonly pagination?: {
     readonly currentPage: number;
-    readonly pageNumbers: number[];
+    readonly totalPages: number;
     readonly onPageChange: (page: number) => void;
     readonly totalLabel?: string;
+    readonly pageSize?: number;
+    readonly onPageSizeChange?: (size: number) => void;
   };
   readonly actionButton?: {
     readonly label: string;
@@ -249,7 +258,7 @@ export function DataTable<T extends { id: string | number }>({
   };
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-3">
       {/* Header Section */}
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -315,38 +324,131 @@ export function DataTable<T extends { id: string | number }>({
           {/* Pagination Footer */}
           {pagination && (
             <footer className="px-8 py-5 flex items-center justify-between border-t border-neutral-50 dark:border-neutral-800 bg-neutral-50/30 dark:bg-neutral-800/10">
-              <p className="text-xs text-neutral-400 font-medium">
-                {isLoading ? (
-                  "Calculating records..."
-                ) : (
-                  <>
-                    Showing{" "}
-                    <strong className="font-bold text-neutral-700 dark:text-neutral-300">
-                      {data.length}
-                    </strong>{" "}
-                    {pagination.totalLabel || "records"}
-                  </>
+              <div className="flex items-center gap-6">
+                {pagination.onPageSizeChange && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">
+                      Limit
+                    </span>
+                    <Select
+                      value={String(pagination.pageSize || 10)}
+                      onValueChange={(val) => pagination.onPageSizeChange?.(Number(val))}
+                    >
+                      <SelectTrigger className="h-8 w-[70px] rounded-lg border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-bold">
+                        <SelectValue placeholder="10" />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-neutral-100 dark:border-neutral-800 shadow-xl">
+                        {[5, 10, 25, 50, 100].map((size) => (
+                          <SelectItem
+                            key={size}
+                            value={String(size)}
+                            className="text-xs font-medium"
+                          >
+                            {size}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 )}
-              </p>
-              <nav className="flex items-center gap-2" aria-label="Pagination">
-                {pagination.pageNumbers.map((number) => (
-                  <Button
-                    key={number}
-                    type="button"
-                    variant={pagination.currentPage === number ? "default" : "outline"}
-                    size="icon"
-                    className={`h-8 w-8 rounded-lg font-bold text-xs transition-all ${
-                      pagination.currentPage === number
-                        ? "bg-indigo-600 text-white shadow-lg shadow-indigo-100"
-                        : "border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-                    }`}
-                    onClick={() => pagination.onPageChange(number)}
-                    aria-label={`Go to page ${number}`}
-                    aria-current={pagination.currentPage === number ? "page" : undefined}
-                  >
-                    {number}
-                  </Button>
-                ))}
+
+                <p className="text-xs text-neutral-400 font-medium">
+                  {isLoading ? (
+                    "Calculating records..."
+                  ) : (
+                    <>
+                      Showing{" "}
+                      <strong className="font-bold text-neutral-700 dark:text-neutral-300">
+                        {data.length}
+                      </strong>{" "}
+                      {pagination.totalLabel || "records"}
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <nav className="flex items-center gap-1.5" aria-label="Pagination">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="h-8 w-8 rounded-lg border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 transition-all mr-1"
+                  onClick={() => pagination.onPageChange(pagination.currentPage - 1)}
+                  disabled={pagination.currentPage <= 1}
+                  aria-label="Previous page"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+
+                {(() => {
+                  const current = pagination.currentPage;
+                  const total = pagination.totalPages || 1;
+                  const range: (number | string)[] = [];
+
+                  if (total <= 7) {
+                    for (let i = 1; i <= total; i++) range.push(i);
+                  } else {
+                    range.push(1);
+                    if (current > 4) range.push("...");
+
+                    const start = Math.max(2, current - 2);
+                    const end = Math.min(total - 1, current + 2);
+
+                    for (let i = start; i <= end; i++) {
+                      if (!range.includes(i)) range.push(i);
+                    }
+
+                    if (current < total - 3) range.push("...");
+                    if (!range.includes(total)) range.push(total);
+                  }
+
+                  return range.map((item, idx) => {
+                    if (item === "...") {
+                      return (
+                        <span
+                          key={`ellipsis-${idx}`}
+                          className="px-1 text-neutral-400 font-bold text-[10px]"
+                        >
+                          ...
+                        </span>
+                      );
+                    }
+
+                    const pageNum = item as number;
+                    const isActive = current === pageNum;
+
+                    return (
+                      <Button
+                        key={pageNum}
+                        type="button"
+                        variant={isActive ? "default" : "outline"}
+                        size="icon"
+                        className={`h-8 w-8 rounded-lg font-bold text-xs transition-all ${
+                          isActive
+                            ? "bg-indigo-600 text-white shadow-lg shadow-indigo-100"
+                            : "border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                        }`}
+                        onClick={() => pagination.onPageChange(pageNum)}
+                        aria-label={`Go to page ${pageNum}`}
+                        aria-current={isActive ? "page" : undefined}
+                      >
+                        {pageNum}
+                      </Button>
+                    );
+                  });
+                })()}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="h-8 w-8 rounded-lg border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 transition-all ml-1"
+                  onClick={() => pagination.onPageChange(pagination.currentPage + 1)}
+                  disabled={pagination.currentPage >= (pagination.totalPages || 1)}
+                  aria-label="Next page"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
               </nav>
             </footer>
           )}

@@ -6,7 +6,7 @@ import { Camera, ArrowRight, Star } from "lucide-react";
 
 import { LandingCoverProps } from "@/types/components/home";
 
-export function LandingCover({ onStart }: LandingCoverProps) {
+export function LandingCover({ onStart }: Readonly<LandingCoverProps>) {
   return (
     <div className="relative h-screen w-full bg-black overflow-hidden selection:bg-indigo-500/30">
       {/* Simple Background Pattern */}
@@ -87,8 +87,8 @@ export function LandingCover({ onStart }: LandingCoverProps) {
             { label: "Active Studios", value: "240+" },
             { label: "Captured Moments", value: "1.2M" },
             { label: "Partner Brands", value: "45" },
-          ].map((stat, i) => (
-            <div key={i} className="text-center">
+          ].map((stat, i: number) => (
+            <div key={stat.label + i} className="text-center">
               <p className="text-2xl md:text-3xl font-black text-white">{stat.value}</p>
               <p className="text-[9px] text-neutral-500 uppercase tracking-[0.2em] font-black mt-1">
                 {stat.label}

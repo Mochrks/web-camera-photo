@@ -17,14 +17,14 @@ import { cn } from "@/lib/utils";
 import { AdjustmentType, AdjustmentItem } from "@/types/components/adjustment-panel";
 
 interface AdjustmentPanelUIProps {
-  isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
-  activeAdjustment: AdjustmentType | null;
-  setActiveAdjustment: (type: AdjustmentType | null) => void;
-  values: Record<AdjustmentType, number>;
-  panelRef: React.RefObject<HTMLDivElement>;
-  handleSliderChange: (type: AdjustmentType, value: number[]) => void;
-  toggleAdjustment: (type: AdjustmentType) => void;
+  readonly isOpen: boolean;
+  readonly setIsOpen: (open: boolean) => void;
+  readonly activeAdjustment: AdjustmentType | null;
+  readonly setActiveAdjustment: (type: AdjustmentType | null) => void;
+  readonly values: Record<AdjustmentType, number>;
+  readonly panelRef: React.RefObject<HTMLDivElement>;
+  readonly handleSliderChange: (type: AdjustmentType, value: number[]) => void;
+  readonly toggleAdjustment: (type: AdjustmentType) => void;
 }
 
 const adjustments: AdjustmentItem[] = [
@@ -45,7 +45,7 @@ export function AdjustmentPanelUI({
   panelRef,
   handleSliderChange,
   toggleAdjustment,
-}: AdjustmentPanelUIProps) {
+}: Readonly<AdjustmentPanelUIProps>) {
   return (
     <div className="relative">
       <Button

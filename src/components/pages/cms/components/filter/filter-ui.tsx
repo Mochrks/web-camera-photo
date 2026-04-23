@@ -2,54 +2,29 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Sun,
-  Contrast,
-  Palette,
-  Square,
-  Brush,
-  CircleDot,
-  Paintbrush,
-  Plus,
-  Trash2,
-  Edit2,
-  Search,
-  Filter as FilterIcon,
-} from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { Sun, Contrast, Palette, Square, Brush, CircleDot, Paintbrush, Plus } from "lucide-react";
 import { Toaster } from "react-hot-toast";
 import { FilterItem, AdjustmentDef } from "@/types/components/filter";
 import { Badge } from "@/components/ui/badge";
+import { DataTable, DataTableColumn } from "@/components/shared/data-table";
 
 interface FilterUIProps {
   currentPage: number;
   setCurrentPage: (page: number) => void;
+  totalPages: number;
+  itemsPerPage: number;
+  setItemsPerPage: (size: number) => void;
+  searchTerm: string;
+  setSearchTerm: (term: string) => void;
   isDialogOpen: boolean;
   setIsDialogOpen: (open: boolean) => void;
   newFilter: FilterItem;
   setNewFilter: (filter: FilterItem) => void;
   currentItems: FilterItem[];
-  pageNumbers: number[];
+  columns: DataTableColumn<FilterItem>[];
   handleAddFilter: () => void;
   handleDeleteFilter: (id: number, name: string) => void;
 }
@@ -58,234 +33,142 @@ const adjustments: AdjustmentDef[] = [
   { type: "brightness", icon: <Sun className="w-4 h-4" />, label: "Brightness" },
   { type: "contrast", icon: <Contrast className="w-4 h-4" />, label: "Contrast" },
   { type: "saturation", icon: <Palette className="w-4 h-4" />, label: "Saturation" },
-  { type: "whites", icon: <Square className="w-4 h-4 fill-current" />, label: "Whites" },
-  { type: "blacks", icon: <Brush className="w-4 h-4 " />, label: "Blacks" },
-  { type: "sharpness", icon: <CircleDot className="w-4 h-4" />, label: "Sharpness" },
-  { type: "hue", icon: <Paintbrush className="w-4 h-4" />, label: "Hue" },
+  { type: "whites", icon: <Square className="w-4 h-4 text-white" />, label: "Whites" },
+  { type: "blacks", icon: <Square className="w-4 h-4 text-black" />, label: "Blacks" },
+  { type: "sharpness", icon: <Brush className="w-4 h-4" />, label: "Sharpness" },
+  { type: "hue", icon: <CircleDot className="w-4 h-4" />, label: "Hue Rotation" },
 ];
 
 export function FilterUI({
   currentPage,
   setCurrentPage,
+  totalPages,
+  itemsPerPage,
+  setItemsPerPage,
+  searchTerm,
+  setSearchTerm,
   isDialogOpen,
   setIsDialogOpen,
   newFilter,
   setNewFilter,
   currentItems,
-  pageNumbers,
+  columns,
   handleAddFilter,
-  handleDeleteFilter,
 }: FilterUIProps) {
   return (
     <div className="space-y-8 pb-10">
-      <Toaster />
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DataTable
+          title="Studio Filters"
+          description="Customize and manage real-time post-processing effects."
+          data={currentItems}
+          columns={columns}
+          isLoading={false}
+          onSearch={setSearchTerm}
+          searchPlaceholder="Search filters..."
+          actionButton={{
+            label: "Create Filter",
+            onClick: () => setIsDialogOpen(true),
+            icon: <Plus className="w-4 h-4" />,
+          }}
+          pagination={{
+            currentPage,
+            totalPages,
+            onPageChange: setCurrentPage,
+            pageSize: itemsPerPage,
+            onPageSizeChange: setItemsPerPage,
+            totalLabel: "filters active",
+          }}
+          emptyState={{
+            title: "No Filters Found",
+            description: "Try searching for a different name or create a new effect.",
+          }}
+        />
 
-      {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-neutral-900 dark:text-white">Photo Filters</h2>
-          <p className="text-neutral-500 text-sm mt-1">
-            Manage your studio&apos;s digital photo effects and adjustments.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <div className="relative hidden sm:block">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-            <Input
-              placeholder="Search filters..."
-              className="pl-10 h-10 w-64 bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 rounded-xl"
-            />
-          </div>
-
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="h-10 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none gap-2">
-                <Plus className="w-4 h-4" />
-                Add New Filter
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] rounded-3xl">
-              <DialogHeader>
-                <DialogTitle className="text-xl font-bold">New Photo Filter</DialogTitle>
-              </DialogHeader>
-              <div className="grid gap-6 py-4">
-                <div className="space-y-2">
-                  <Label
-                    htmlFor="name"
-                    className="text-xs font-bold uppercase tracking-wider text-neutral-500"
-                  >
-                    Filter Name
-                  </Label>
-                  <Input
-                    id="name"
-                    placeholder="e.g. Cinematic Warm"
-                    value={newFilter.name}
-                    onChange={(e) => setNewFilter({ ...newFilter, name: e.target.value })}
-                    className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl"
-                  />
-                </div>
-
-                <div className="space-y-4">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-                    Adjustments
-                  </Label>
-                  {adjustments.map((adjustment) => (
-                    <div key={adjustment.type} className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-sm font-medium">
-                          <span className="text-indigo-600">{adjustment.icon}</span>
-                          {adjustment.label}
-                        </div>
-                        <span className="text-xs font-bold text-neutral-400">
-                          {newFilter.adjustments[adjustment.type]}%
-                        </span>
-                      </div>
-                      <Slider
-                        min={0}
-                        max={100}
-                        step={1}
-                        value={[newFilter.adjustments[adjustment.type]]}
-                        onValueChange={(value) =>
-                          setNewFilter({
-                            ...newFilter,
-                            adjustments: {
-                              ...newFilter.adjustments,
-                              [adjustment.type]: value[0],
-                            },
-                          })
-                        }
-                        className="py-2"
-                      />
-                    </div>
-                  ))}
-                </div>
+        <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] border-none shadow-2xl p-8">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black tracking-tight flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10">
+                <Paintbrush className="w-6 h-6 text-indigo-600" />
               </div>
-              <Button
-                onClick={handleAddFilter}
-                className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold mt-4"
+              New Creative Filter
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="grid gap-8 py-6">
+            <div className="space-y-3">
+              <Label
+                htmlFor="name"
+                className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400"
               >
-                Create Filter
-              </Button>
-            </DialogContent>
-          </Dialog>
-        </div>
-      </div>
+                Filter Identity
+              </Label>
+              <Input
+                id="name"
+                placeholder="e.g. Cinematic Dusk"
+                value={newFilter.name}
+                onChange={(e) => setNewFilter({ ...newFilter, name: e.target.value })}
+                className="h-14 bg-neutral-50 dark:bg-neutral-800/50 border-none rounded-2xl px-5 text-base font-medium focus-visible:ring-2 focus-visible:ring-indigo-500/20"
+              />
+            </div>
 
-      {/* Filters Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {currentItems.map((filter, index) => (
-          <Card
-            key={filter.id}
-            className="group border-none shadow-sm bg-white dark:bg-neutral-900 rounded-3xl overflow-hidden hover:shadow-xl transition-all duration-300"
-          >
-            <CardContent className="p-0">
-              <div className="h-32 bg-gradient-to-br from-indigo-500 to-purple-600 p-6 flex flex-col justify-end relative overflow-hidden">
-                <div className="absolute top-0 right-0 p-8 opacity-10">
-                  <FilterIcon className="w-24 h-24 text-white" />
-                </div>
-                <Badge className="w-fit mb-2 bg-white/20 text-white border-none backdrop-blur-md">
-                  Active Effect
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">
+                  Adjustment Parameters
+                </Label>
+                <Badge
+                  variant="secondary"
+                  className="bg-indigo-50 text-indigo-600 border-none font-bold"
+                >
+                  {adjustments.length} controls
                 </Badge>
-                <h3 className="text-xl font-bold text-white relative z-10">{filter.name}</h3>
               </div>
 
-              <div className="p-6 space-y-4">
-                <div className="grid grid-cols-2 gap-y-3 gap-x-6">
-                  {adjustments.slice(0, 4).map((adjustment) => (
-                    <div key={adjustment.type} className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2 text-[10px] font-bold text-neutral-400 uppercase tracking-widest">
-                        {adjustment.icon}
+              <div className="grid gap-y-6 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                {adjustments.map((adjustment) => (
+                  <div key={adjustment.type} className="space-y-3 group">
+                    <div className="flex justify-between items-center px-1">
+                      <div className="flex items-center gap-2.5 text-xs font-bold text-neutral-700 dark:text-neutral-300">
+                        <div className="p-1.5 rounded-lg bg-neutral-50 dark:bg-neutral-800 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-500/10 transition-colors">
+                          {adjustment.icon}
+                        </div>
                         {adjustment.label}
                       </div>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-1.5 bg-neutral-50 dark:bg-neutral-800 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-indigo-500 transition-all duration-500"
-                            style={{ width: `${filter.adjustments[adjustment.type]}%` }}
-                          />
-                        </div>
-                        <span className="text-xs font-bold text-neutral-600 dark:text-neutral-400 w-6 text-right">
-                          {filter.adjustments[adjustment.type]}
-                        </span>
-                      </div>
+                      <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded-md">
+                        {newFilter.adjustments[adjustment.type]}
+                        {adjustment.type === "hue" ? "°" : "%"}
+                      </span>
                     </div>
-                  ))}
-                </div>
-
-                <div className="pt-4 border-t border-neutral-50 dark:border-neutral-800 flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">
-                    Modified: 2 days ago
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="h-9 w-9 rounded-xl border-neutral-100 dark:border-neutral-800 text-neutral-500 hover:text-indigo-600 hover:border-indigo-100 transition-colors"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </Button>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-9 w-9 rounded-xl text-neutral-400 hover:bg-rose-50 hover:text-rose-500 transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent className="rounded-3xl">
-                        <AlertDialogHeader>
-                          <AlertDialogTitle className="text-xl font-bold text-neutral-900">
-                            Delete this filter?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription className="text-neutral-500">
-                            This will permanently remove the &quot;{filter.name}&quot; effect from
-                            all photobooth machines.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter className="gap-2">
-                          <AlertDialogCancel className="rounded-xl border-none bg-neutral-100 font-bold">
-                            Cancel
-                          </AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => handleDeleteFilter(filter.id, filter.name)}
-                            className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold"
-                          >
-                            Confirm Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                    <Slider
+                      value={[newFilter.adjustments[adjustment.type]]}
+                      max={adjustment.type === "hue" ? 360 : 100}
+                      step={1}
+                      onValueChange={(value) =>
+                        setNewFilter({
+                          ...newFilter,
+                          adjustments: {
+                            ...newFilter.adjustments,
+                            [adjustment.type]: value[0],
+                          },
+                        })
+                      }
+                      className="py-2"
+                    />
                   </div>
-                </div>
+                ))}
               </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+            </div>
+          </div>
 
-      {/* Pagination */}
-      {pageNumbers.length > 1 && (
-        <div className="flex justify-center mt-12 bg-white dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 w-fit mx-auto p-2 rounded-2xl shadow-sm">
-          {pageNumbers.map((number) => (
-            <Button
-              key={number}
-              variant={currentPage === number ? "default" : "ghost"}
-              size="sm"
-              className={`min-w-[40px] h-10 rounded-xl font-bold transition-all ${
-                currentPage === number
-                  ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200 dark:shadow-none"
-                  : "text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-800"
-              }`}
-              onClick={() => setCurrentPage(number)}
-            >
-              {number}
-            </Button>
-          ))}
-        </div>
-      )}
+          <Button
+            onClick={handleAddFilter}
+            className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-base shadow-xl shadow-indigo-100 dark:shadow-none transition-all active:scale-[0.98] mt-2"
+          >
+            Create Filter Profile
+          </Button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

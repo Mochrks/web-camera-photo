@@ -50,7 +50,6 @@ export const authService = {
     return response.data;
   },
 
-  // Admin Management
   listUsers: async (payload: {
     search: string;
     pagination: { page: number; limit: number };

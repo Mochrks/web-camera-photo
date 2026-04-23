@@ -16,7 +16,7 @@ export const useCameraProviderLogic = () => {
 
   const initCameraStream = async () => {
     stopStream();
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (!navigator.mediaDevices?.getUserMedia) {
       console.error("Camera API not available");
       setNotSupported(true);
       return;

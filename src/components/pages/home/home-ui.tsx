@@ -25,14 +25,9 @@ export const HomeUI = ({ handleStart }: HomeUIProps) => {
       <footer className="relative z-30 py-8 bg-black text-center border-t border-white/5">
         <p className="text-neutral-500 text-xs font-bold tracking-widest uppercase">
           © {new Date().getFullYear()} — CRAFTED BY{" "}
-          <a
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-white hover:text-indigo-400 transition-colors underline underline-offset-4"
-          >
+          <span className="text-white hover:text-indigo-400 transition-colors underline underline-offset-4 cursor-default">
             {APP_AUTHOR}
-          </a>
+          </span>
         </p>
       </footer>
     </motion.main>

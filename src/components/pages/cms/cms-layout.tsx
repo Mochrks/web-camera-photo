@@ -127,14 +127,117 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="relative text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-800 rounded-full"
-            >
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-indigo-600 rounded-full border-2 border-white dark:border-neutral-900" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="relative text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-800 rounded-full transition-all active:scale-95"
+                >
+                  <Bell className="w-5 h-5" />
+                  <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-white dark:border-neutral-900 animate-pulse" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-80 sm:w-96 p-0 overflow-hidden rounded-[2rem] border-none shadow-2xl"
+              >
+                <DropdownMenuLabel className="p-6 bg-neutral-50/50 dark:bg-neutral-900/50 backdrop-blur-xl border-b border-neutral-100 dark:border-neutral-800">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-1">
+                      <h3 className="text-xl font-black flex items-center gap-2">
+                        Activity
+                        <span className="px-2 py-0.5 bg-indigo-600 text-[10px] text-white rounded-full">
+                          3 New
+                        </span>
+                      </h3>
+                      <p className="text-[10px] text-neutral-400 font-bold uppercase tracking-widest pl-1">
+                        Recent transaction alerts
+                      </p>
+                    </div>
+                  </div>
+                </DropdownMenuLabel>
+                <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
+                  {[
+                    {
+                      id: 1,
+                      title: "Payment Successful",
+                      desc: "Alex Johnson purchased 'Classic Pack'",
+                      amount: "$86.68",
+                      time: "2 mins ago",
+                      status: "success",
+                    },
+                    {
+                      id: 2,
+                      title: "Transaction Failed",
+                      desc: "Sarah Miller's payment was declined",
+                      amount: "$63.16",
+                      time: "15 mins ago",
+                      status: "error",
+                    },
+                    {
+                      id: 3,
+                      title: "New Order",
+                      desc: "Michael Chen purchased 'VVIP Experience'",
+                      amount: "$110.42",
+                      time: "1 hour ago",
+                      status: "success",
+                    },
+                    {
+                      id: 4,
+                      title: "Payout Completed",
+                      desc: "Weekly revenue transferred to bank",
+                      amount: "$2,450.00",
+                      time: "3 hours ago",
+                      status: "success",
+                    },
+                  ].map((notif) => (
+                    <DropdownMenuItem
+                      key={notif.id}
+                      className="p-4 flex gap-4 cursor-pointer focus:bg-neutral-50 dark:focus:bg-neutral-800/50 transition-colors border-b border-neutral-50 dark:border-neutral-800/50 last:border-none"
+                    >
+                      <div
+                        className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                          notif.status === "success"
+                            ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"
+                            : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
+                        }`}
+                      >
+                        {notif.status === "success" ? (
+                          <Sparkles className="w-5 h-5" />
+                        ) : (
+                          <Bell className="w-5 h-5" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2 mb-0.5">
+                          <p className="text-sm font-bold text-neutral-900 dark:text-white truncate">
+                            {notif.title}
+                          </p>
+                          <span className="text-[10px] font-medium text-neutral-400 whitespace-nowrap">
+                            {notif.time}
+                          </span>
+                        </div>
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mb-1">
+                          {notif.desc}
+                        </p>
+                        <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                          Amount: {notif.amount}
+                        </p>
+                      </div>
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+                <div className="p-4 bg-neutral-50/50 dark:bg-neutral-900/50 border-t border-neutral-100 dark:border-neutral-800">
+                  <Button
+                    variant="ghost"
+                    className="w-full h-10 text-xs font-bold text-neutral-500 hover:text-indigo-600 transition-colors rounded-xl"
+                  >
+                    View all activity logs
+                  </Button>
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <div className="h-8 w-px bg-neutral-200 dark:bg-neutral-800 mx-2 hidden sm:block" />
             <div className="hidden lg:flex flex-col text-right mr-2">
               <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">

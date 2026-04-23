@@ -4,8 +4,8 @@ import { useFrame } from "./frame-hook";
 import { FrameUI } from "./frame-ui";
 
 /**
- * Frame Component
- * Refactored to separate Logic (Hook) and UI (Presentation).
+ * Photo Frames Management Component
+ * Logic and UI are separated into dedicated hook and presentation files.
  */
 export default function FrameComponent() {
   const logic = useFrame();
