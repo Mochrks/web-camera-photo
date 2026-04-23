@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { APP_FULL_VERSION } from "@/utils/version";
 import { getInitials, getDisplayName, getDisplayRole } from "@/helpers/user";
@@ -228,6 +228,11 @@ export const SettingsUI = ({
               </h4>
               <div className="flex flex-col items-center gap-4">
                 <Avatar className="h-24 w-24 border-4 border-white dark:border-neutral-900 shadow-xl">
+                  <AvatarImage
+                    src={user?.avatar_url ?? ""}
+                    alt={user?.name ?? "User"}
+                    className="object-cover"
+                  />
                   <AvatarFallback className="text-2xl font-bold bg-indigo-600 text-white">
                     {getInitials(user)}
                   </AvatarFallback>

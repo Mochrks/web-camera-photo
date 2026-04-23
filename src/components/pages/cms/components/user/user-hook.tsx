@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { User } from "@/types/services/auth";
 import { toast } from "sonner";
 import { DataTableColumn } from "@/components/shared/data-table";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Mail, ShieldCheck, Power, ShieldAlert, Edit2 } from "lucide-react";
@@ -65,6 +65,7 @@ export const useUser = () => {
         role: user?.role as "ADMIN" | "SUPER_ADMIN",
         password: "",
         isActive: user.isActive,
+        photo: undefined,
       });
       setIsDialogOpen(true);
     },
@@ -87,8 +88,9 @@ export const useUser = () => {
         render: (user) => (
           <div className="flex items-center gap-4">
             <Avatar className="h-10 w-10 border-2 border-indigo-50 dark:border-indigo-900/50">
+              <AvatarImage src={user?.avatar_url ?? ""} alt={user.name} className="object-cover" />
               <AvatarFallback className="bg-indigo-100 text-indigo-600 font-bold uppercase text-[10px]">
-                {user?.avatar_url ? <img src={user?.avatar_url} alt={user.name} /> : user.name[0]}
+                {user.name[0]}
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col text-left">
@@ -178,21 +180,28 @@ export const useUser = () => {
   );
 
   const onSubmit = (values: UserFormValues) => {
-    const payload: any = {
-      ...values,
-    };
+    const formData = new FormData();
+    formData.append("name", values.name);
+    formData.append("email", values.email);
+    formData.append("role", values.role);
+    formData.append("isActive", String(values.isActive));
+
+    if (values.photo) {
+      formData.append("photo", values.photo);
+    }
 
     if (editingUser) {
-      payload.id = editingUser.id;
-      if (!values.password) delete payload.password;
+      formData.append("id", String(editingUser.id));
+      if (values.password) formData.append("password", values.password);
     } else {
       if (!values.password) {
         toast.error("Password is required for new users");
         return;
       }
+      formData.append("password", values.password);
     }
 
-    saveMutation.mutate(payload, {
+    saveMutation.mutate(formData, {
       onSuccess: () => {
         setIsDialogOpen(false);
         setEditingUser(null);
@@ -203,7 +212,14 @@ export const useUser = () => {
 
   const handleOpenAddDialog = () => {
     setEditingUser(null);
-    form.reset({ name: "", email: "", password: "", role: "ADMIN", isActive: true });
+    form.reset({
+      name: "",
+      email: "",
+      password: "",
+      role: "ADMIN",
+      isActive: true,
+      photo: undefined,
+    });
     setIsDialogOpen(true);
   };
 

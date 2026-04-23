@@ -54,7 +54,7 @@ export function FilterUI({
   currentItems,
   columns,
   handleAddFilter,
-}: FilterUIProps) {
+}: Readonly<FilterUIProps>) {
   return (
     <div className="space-y-8 pb-10">
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -163,7 +163,7 @@ export function FilterUI({
 
           <Button
             onClick={handleAddFilter}
-            className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-base shadow-xl shadow-indigo-100 dark:shadow-none transition-all active:scale-[0.98] mt-2"
+            className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none gap-2 font-bold transition-all active:scale-95"
           >
             Create Filter Profile
           </Button>

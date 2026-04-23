@@ -1,16 +1,16 @@
 "use client";
 
-import { Toaster } from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,30 +22,44 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Plus, Image as ImageIcon } from "lucide-react";
+import Image from "next/image";
 import { Frame } from "@/types/components/frame";
 import { DataTable, DataTableColumn } from "@/components/shared/data-table";
+import { UseFormReturn } from "react-hook-form";
+import { FrameFormValues } from "./frame-schema";
+import { useState, useEffect } from "react";
+
+function FilePreview({ file }: { readonly file: File }) {
+  const [preview, setPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    setPreview(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  if (!preview) return null;
+  return <Image src={preview} alt="Preview" fill className="object-contain p-2" unoptimized />;
+}
 
 interface FrameUIProps {
-  frames: Frame[];
-  frameColumns: DataTableColumn<Frame>[];
-  isDialogOpen: boolean;
-  setIsDialogOpen: (open: boolean) => void;
-  searchTerm: string;
-  setSearchTerm: (term: string) => void;
-  currentPage: number;
-  setCurrentPage: (page: number) => void;
-  totalPages: number;
-  itemsPerPage: number;
-  setItemsPerPage: (size: number) => void;
-  newFrame: Omit<Frame, "id" | "imageUrl">;
-  setNewFrame: (frame: Omit<Frame, "id" | "imageUrl">) => void;
-  selectedFile: File | null;
-  frameToDelete: Frame | null;
-  setFrameToDelete: (frame: Frame | null) => void;
-  handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleAddFrame: () => void;
-  confirmDeleteFrame: (frame: Frame) => void;
-  handleDeleteFrame: () => void;
+  readonly frames: Frame[];
+  readonly frameColumns: DataTableColumn<Frame>[];
+  readonly isDialogOpen: boolean;
+  readonly setIsDialogOpen: (open: boolean) => void;
+  readonly searchTerm: string;
+  readonly setSearchTerm: (term: string) => void;
+  readonly currentPage: number;
+  readonly setCurrentPage: (page: number) => void;
+  readonly totalPages: number;
+  readonly itemsPerPage: number;
+  readonly setItemsPerPage: (size: number) => void;
+  readonly frameToDelete: Frame | null;
+  readonly setFrameToDelete: (frame: Frame | null) => void;
+  readonly form: UseFormReturn<FrameFormValues>;
+  readonly onSubmit: (values: FrameFormValues) => void;
+  readonly confirmDeleteFrame: (frame: Frame) => void;
+  readonly handleDeleteFrame: () => void;
 }
 
 export function FrameUI({
@@ -60,14 +74,10 @@ export function FrameUI({
   totalPages,
   itemsPerPage,
   setItemsPerPage,
-  newFrame,
-  setNewFrame,
-  selectedFile,
   frameToDelete,
   setFrameToDelete,
-  handleFileChange,
-  handleAddFrame,
-  confirmDeleteFrame,
+  form,
+  onSubmit,
   handleDeleteFrame,
 }: Readonly<FrameUIProps>) {
   return (
@@ -75,14 +85,14 @@ export function FrameUI({
       <AlertDialog open={!!frameToDelete} onOpenChange={() => setFrameToDelete(null)}>
         <AlertDialogContent className="rounded-3xl border-none shadow-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-bold text-neutral-900">
+            <AlertDialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
               Delete this frame?
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-neutral-500">
-              This action cannot be undone. This will permanently delete the frame
-              <span className="font-bold text-neutral-900 mx-1">
+            <AlertDialogDescription className="text-neutral-500 dark:text-neutral-400">
+              This action cannot be undone. This will permanently delete the frame{" "}
+              <span className="font-bold text-neutral-900 dark:text-white mx-1">
                 &quot;{frameToDelete?.name}&quot;
-              </span>
+              </span>{" "}
               and remove it from our servers.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -92,7 +102,7 @@ export function FrameUI({
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteFrame}
-              className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold shadow-lg shadow-rose-100 transition-all active:scale-95"
+              className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition-all active:scale-95"
             >
               Confirm Delete
             </AlertDialogAction>
@@ -128,95 +138,126 @@ export function FrameUI({
       />
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] rounded-3xl border-none shadow-2xl p-8">
+        <DialogContent className="sm:max-w-[425px] rounded-3xl border-none shadow-2xl p-8 dark:bg-neutral-900">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold text-neutral-900">
+            <DialogTitle className="text-2xl font-bold text-neutral-900 dark:text-white">
               New Frame Design
             </DialogTitle>
           </DialogHeader>
-          <div className="grid gap-6 py-4">
-            <div className="space-y-2">
-              <Label
-                htmlFor="name"
-                className="text-xs font-bold uppercase tracking-wider text-neutral-400"
-              >
-                Frame Name
-              </Label>
-              <Input
-                id="name"
-                placeholder="e.g. Wedding Classic Gold"
-                value={newFrame.name}
-                onChange={(e) => setNewFrame({ ...newFrame, name: e.target.value })}
-                className="h-12 bg-neutral-50 border-none rounded-xl px-4 font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all"
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-4">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                      Frame Name
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g. Wedding Classic Gold"
+                        className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl px-4 font-medium focus:ring-2 focus:ring-indigo-500/20 transition-all dark:text-white"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage className="text-[10px]" />
+                  </FormItem>
+                )}
               />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label
-                  htmlFor="width"
-                  className="text-xs font-bold uppercase tracking-wider text-neutral-400"
-                >
-                  Width (px)
-                </Label>
-                <Input
-                  id="width"
-                  type="number"
-                  placeholder="1200"
-                  value={newFrame.width}
-                  onChange={(e) =>
-                    setNewFrame({ ...newFrame, width: parseInt(e.target.value) || 0 })
-                  }
-                  className="h-12 bg-neutral-50 border-none rounded-xl px-4 font-medium"
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="width"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                        Width (px)
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="1200"
+                          className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl px-4 font-medium dark:text-white"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-[10px]" />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="height"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                        Height (px)
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="1800"
+                          className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl px-4 font-medium dark:text-white"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-[10px]" />
+                    </FormItem>
+                  )}
                 />
               </div>
-              <div className="space-y-2">
-                <Label
-                  htmlFor="height"
-                  className="text-xs font-bold uppercase tracking-wider text-neutral-400"
-                >
-                  Height (px)
-                </Label>
-                <Input
-                  id="height"
-                  type="number"
-                  placeholder="1800"
-                  value={newFrame.height}
-                  onChange={(e) =>
-                    setNewFrame({ ...newFrame, height: parseInt(e.target.value) || 0 })
-                  }
-                  className="h-12 bg-neutral-50 border-none rounded-xl px-4 font-medium"
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                Frame Asset
-              </Label>
-              <div className="relative group cursor-pointer">
-                <Input
-                  id="image"
-                  type="file"
-                  onChange={handleFileChange}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                  accept="image/png"
-                />
-                <div className="h-32 border-2 border-dashed border-neutral-200 rounded-2xl flex flex-col items-center justify-center gap-2 group-hover:border-indigo-500 group-hover:bg-indigo-50/30 transition-all duration-300">
-                  <div className="p-3 rounded-full bg-neutral-50 group-hover:bg-white transition-colors">
-                    <ImageIcon className="w-6 h-6 text-neutral-400 group-hover:text-indigo-500" />
-                  </div>
-                  <span className="text-xs font-bold text-neutral-500 group-hover:text-indigo-600">
-                    {selectedFile ? selectedFile.name : "Upload transparent PNG"}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <Button
-            onClick={handleAddFrame}
-            className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold text-base shadow-lg shadow-indigo-100 transition-all active:scale-95 mt-2"
-          >
-            Create Frame Asset
-          </Button>
+
+              <FormField
+                control={form.control}
+                name="image"
+                render={({ field: { value, onChange, ...fieldProps } }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                      Frame Asset
+                    </FormLabel>
+                    <FormControl>
+                      <div className="relative group cursor-pointer">
+                        <Input
+                          type="file"
+                          accept="image/png"
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) onChange(file);
+                          }}
+                          {...fieldProps}
+                        />
+                        <div className="h-40 border-2 border-dashed border-neutral-200 dark:border-neutral-800 rounded-2xl flex flex-col items-center justify-center gap-2 group-hover:border-indigo-500 group-hover:bg-indigo-50/30 transition-all duration-300 overflow-hidden">
+                          {value ? (
+                            <FilePreview file={value as File} />
+                          ) : (
+                            <>
+                              <div className="p-3 rounded-full bg-neutral-50 dark:bg-neutral-800 group-hover:bg-white dark:group-hover:bg-neutral-700 transition-colors">
+                                <ImageIcon className="w-6 h-6 text-neutral-400 group-hover:text-indigo-500" />
+                              </div>
+                              <span className="text-xs font-bold text-neutral-500 group-hover:text-indigo-600">
+                                Upload transparent PNG
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </FormControl>
+                    <FormMessage className="text-[10px]" />
+                  </FormItem>
+                )}
+              />
+
+              <Button
+                type="submit"
+                className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none gap-2 font-bold transition-all active:scale-95"
+              >
+                Create Frame Asset
+              </Button>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

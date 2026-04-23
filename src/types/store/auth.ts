@@ -6,6 +6,7 @@ export interface User {
   isActive?: boolean;
   createdDate?: string;
   lastLoginAt?: string | null;
+  avatar_url?: string | null;
 }
 
 export interface AuthState {

@@ -2,7 +2,8 @@
 
 import { DataTable, DataTableColumn } from "@/components/shared/data-table";
 import { User } from "@/types/services/auth";
-import { UserPlus, Loader2 } from "lucide-react";
+import { UserPlus, Loader2, Image as ImageIcon } from "lucide-react";
+import Image from "next/image";
 import {
   Select,
   SelectContent,
@@ -24,6 +25,20 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { UseFormReturn } from "react-hook-form";
 import { UserFormValues } from "./user-schema";
+import { useState, useEffect } from "react";
+
+function FilePreview({ file }: { readonly file: File }) {
+  const [preview, setPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    setPreview(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  if (!preview) return null;
+  return <Image src={preview} alt="Preview" fill className="object-cover" unoptimized />;
+}
 
 interface UserUIProps {
   readonly isLoading: boolean;
@@ -101,15 +116,56 @@ export function UserUI({
         }}
       />
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] rounded-3xl">
+        <DialogContent className="sm:max-w-[425px] rounded-3xl dark:bg-neutral-900">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold">
+            <DialogTitle className="text-xl font-bold dark:text-white">
               {editingUser ? "Edit Admin Account" : "New Admin Access"}
             </DialogTitle>
           </DialogHeader>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 py-4">
+              <FormField
+                control={form.control}
+                name="photo"
+                render={({ field: { value, onChange, ...fieldProps } }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+                      Profile Photo
+                    </FormLabel>
+                    <FormControl>
+                      <div className="relative group cursor-pointer">
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            onChange(file);
+                          }}
+                          {...fieldProps}
+                        />
+                        <div className="h-40 border-2 border-dashed border-neutral-200 dark:border-neutral-800 rounded-2xl flex flex-col items-center justify-center gap-2 group-hover:border-indigo-500 group-hover:bg-indigo-50/30 transition-all duration-300 overflow-hidden">
+                          {value ? (
+                            <FilePreview file={value as File} />
+                          ) : (
+                            <>
+                              <div className="p-3 rounded-full bg-neutral-50 dark:bg-neutral-800 group-hover:bg-white dark:group-hover:bg-neutral-700 transition-colors">
+                                <ImageIcon className="w-6 h-6 text-neutral-400 group-hover:text-indigo-500" />
+                              </div>
+                              <span className="text-xs font-bold text-neutral-500 group-hover:text-indigo-600">
+                                Upload avatar photo
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </FormControl>
+                    <FormMessage className="text-[10px]" />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="name"
@@ -121,7 +177,7 @@ export function UserUI({
                     <FormControl>
                       <Input
                         placeholder="e.g. John Doe"
-                        className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl"
+                        className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl dark:text-white"
                         {...field}
                       />
                     </FormControl>
@@ -142,7 +198,7 @@ export function UserUI({
                       <Input
                         type="email"
                         placeholder="john@example.com"
-                        className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl"
+                        className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl dark:text-white"
                         {...field}
                       />
                     </FormControl>
@@ -163,7 +219,7 @@ export function UserUI({
                       <Input
                         type="password"
                         placeholder="••••••••"
-                        className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl"
+                        className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl dark:text-white"
                         {...field}
                       />
                     </FormControl>
@@ -187,7 +243,7 @@ export function UserUI({
                         value={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl">
+                          <SelectTrigger className="h-12 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl dark:text-white">
                             <SelectValue placeholder="Select role" />
                           </SelectTrigger>
                         </FormControl>
@@ -227,7 +283,7 @@ export function UserUI({
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold mt-4 shadow-lg shadow-indigo-100"
+                className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none gap-2 font-bold transition-all active:scale-95"
               >
                 {submitButtonContent}
               </Button>

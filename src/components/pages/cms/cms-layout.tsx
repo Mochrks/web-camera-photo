@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Bell, Search, Sparkles, LogOut, ChevronRight, Menu, UserCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
@@ -260,6 +260,11 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Avatar className="h-10 w-10 border-2 border-indigo-100 dark:border-indigo-900 cursor-pointer hover:opacity-80 transition-opacity">
+                    <AvatarImage
+                      src={user?.avatar_url ?? ""}
+                      alt={user?.name ?? "User"}
+                      className="object-cover"
+                    />
                     <AvatarFallback className="font-bold bg-indigo-50 text-indigo-600">
                       {getInitials(user)}
                     </AvatarFallback>

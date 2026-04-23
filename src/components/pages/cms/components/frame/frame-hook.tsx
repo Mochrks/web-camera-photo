@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import { Frame } from "@/types/components/frame";
 import { DataTableColumn } from "@/components/shared/data-table";
 import { Trash2, Edit2, Maximize2 } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { frameSchema, FrameFormValues } from "./frame-schema";
 
 export const useFrame = () => {
   const [frames, setFrames] = useState<Frame[]>([]);
@@ -12,13 +15,16 @@ export const useFrame = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [newFrame, setNewFrame] = useState<Omit<Frame, "id" | "imageUrl">>({
-    name: "",
-    width: 1,
-    height: 1,
-  });
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [frameToDelete, setFrameToDelete] = useState<Frame | null>(null);
+
+  const form = useForm<FrameFormValues>({
+    resolver: zodResolver(frameSchema),
+    defaultValues: {
+      name: "",
+      width: 1200,
+      height: 1800,
+    },
+  });
 
   useEffect(() => {
     const storedFrames = localStorage.getItem("frames");
@@ -143,32 +149,8 @@ export const useFrame = () => {
     },
   ];
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const allowedTypes = ["image/jpeg", "image/png", "image/jpg"];
-      if (!allowedTypes.includes(file.type)) {
-        toast.error("Only JPEG, JPG, and PNG files are allowed", { position: "top-right" });
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("File size should be less than 5MB", { position: "top-right" });
-        return;
-      }
-      setSelectedFile(file);
-    }
-  };
-
-  const handleAddFrame = () => {
-    if (!newFrame.name.trim()) {
-      toast.error("Frame name cannot be empty", { position: "top-right" });
-      return;
-    }
-    if (newFrame.width <= 0 || newFrame.height <= 0) {
-      toast.error("Width and height must be greater than 0", { position: "top-right" });
-      return;
-    }
-    if (!selectedFile) {
+  const onSubmit = (values: FrameFormValues) => {
+    if (!values.image) {
       toast.error("Please upload an image", { position: "top-right" });
       return;
     }
@@ -177,16 +159,17 @@ export const useFrame = () => {
     reader.onloadend = () => {
       const newFrameWithId: Frame = {
         id: Date.now(),
-        ...newFrame,
+        name: values.name,
+        width: values.width,
+        height: values.height,
         imageUrl: reader.result as string,
       };
       setFrames([...frames, newFrameWithId]);
-      toast.success(`Frame "${newFrame.name}" added successfully`, { position: "top-right" });
-      setNewFrame({ name: "", width: 1, height: 1 });
-      setSelectedFile(null);
+      toast.success(`Frame "${values.name}" added successfully`, { position: "top-right" });
+      form.reset();
       setIsDialogOpen(false);
     };
-    reader.readAsDataURL(selectedFile);
+    reader.readAsDataURL(values.image);
   };
 
   const confirmDeleteFrame = (frame: Frame) => {
@@ -214,13 +197,10 @@ export const useFrame = () => {
     itemsPerPage,
     setItemsPerPage,
     totalPages: Math.ceil(filteredFrames.length / itemsPerPage),
-    newFrame,
-    setNewFrame,
-    selectedFile,
     frameToDelete,
     setFrameToDelete,
-    handleFileChange,
-    handleAddFrame,
+    onSubmit,
+    form,
     confirmDeleteFrame,
     handleDeleteFrame,
   };

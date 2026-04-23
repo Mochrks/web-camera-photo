@@ -81,7 +81,7 @@ export function DataTable<T extends { id: string | number }>({
           <TableCell colSpan={columns.length} className="h-64 text-center text-neutral-400">
             <div className="flex flex-col items-center justify-center gap-2">
               <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
-              <span className="text-sm font-medium">Fetching data...</span>
+              <span className="text-sm font-medium">Loading Data...</span>
             </div>
           </TableCell>
         </TableRow>
@@ -425,7 +425,7 @@ export function DataTable<T extends { id: string | number }>({
                         size="icon"
                         className={`h-8 w-8 rounded-lg font-bold text-xs transition-all ${
                           isActive
-                            ? "bg-indigo-600 text-white shadow-lg shadow-indigo-100"
+                            ? "bg-indigo-600 text-white "
                             : "border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         }`}
                         onClick={() => pagination.onPageChange(pageNum)}
