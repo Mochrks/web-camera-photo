@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 
-import { BaseLayoutProps, LayoutProps } from "@/types/components/camera";
+import { BaseLayoutProps } from "@/types/components/camera";
 
 export const BaseLayout: React.FC<BaseLayoutProps> = ({
   images,

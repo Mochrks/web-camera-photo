@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Label } from "@/components/ui/label";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { APP_FULL_VERSION } from "@/utils/version";
 import { getInitials, getDisplayName, getDisplayRole } from "@/helpers/user";
@@ -257,7 +256,7 @@ export const SettingsUI = ({
                   </span>
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-indigo-600/60 font-medium">Registered</span>
+                  <span className="text-indigo-600/60 font-medium">Registered Account</span>
                   <span className="font-bold text-indigo-900 dark:text-indigo-300">
                     {user?.createdDate ? new Date(user.createdDate).toLocaleDateString() : "-"}
                   </span>

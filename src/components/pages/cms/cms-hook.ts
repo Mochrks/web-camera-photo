@@ -15,14 +15,14 @@ export const useCMS = () => {
   useEffect(() => {
     setIsClient(true);
     const handleResize = () => {
-      if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      if (typeof globalThis.window !== "undefined" && globalThis.window.innerWidth >= 1024) {
         setIsMobileMenuOpen(false);
       }
     };
-    if (typeof window !== "undefined") {
-      window.addEventListener("resize", handleResize);
+    if (typeof globalThis.window !== "undefined") {
+      globalThis.window.addEventListener("resize", handleResize);
       handleResize();
-      return () => window.removeEventListener("resize", handleResize);
+      return () => globalThis.window.removeEventListener("resize", handleResize);
     }
   }, []);
 

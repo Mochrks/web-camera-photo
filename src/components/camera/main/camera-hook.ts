@@ -15,40 +15,49 @@ export const useCameraLogic = ({ onClosed, onCapturedImages, requiredPhotos }: C
   const [flashMode, setFlashMode] = useState<"auto" | "on" | "off">("auto");
   const [lastPhoto, setLastPhoto] = useState<string | null>(null);
 
+  const isCapturingFinished = sessionImages.length === requiredPhotos && requiredPhotos > 0;
+
   useEffect(() => {
     resetImages();
   }, [resetImages]);
 
-  const capturePhoto = useCallback(() => {
-    if (camera.current) {
-      if (flashMode === "on" || (flashMode === "auto" && Math.random() > 0.5)) {
-        setShowFlash(true);
+  useEffect(() => {
+    if (isCapturingFinished) {
+      const timeout = setTimeout(() => {
+        onCapturedImages(sessionImages);
+      }, 1200);
+      return () => clearTimeout(timeout);
+    }
+  }, [isCapturingFinished, sessionImages, onCapturedImages]);
+
+  const processCapture = useCallback(
+    (cameraRef: React.RefObject<CameraType>) => {
+      const imageData = cameraRef.current?.takePhoto();
+      if (!imageData) {
+        setShowFlash(false);
+        return;
       }
 
-      setTimeout(() => {
-        const imageData = camera.current?.takePhoto();
-        if (imageData) {
-          setLastPhoto(imageData);
-          setTimeout(() => setLastPhoto(null), 800);
+      setLastPhoto(imageData);
+      setTimeout(() => setLastPhoto(null), 800);
 
-          setSessionImages((prev) => {
-            const updated = [...prev, imageData];
-            addImage(imageData);
+      setSessionImages((prev) => [...prev, imageData]);
+      addImage(imageData);
+      setPhotoCount((prev) => prev + 1);
+      setShowFlash(false);
+    },
+    [addImage]
+  );
 
-            if (updated.length === requiredPhotos) {
-              setTimeout(() => {
-                onCapturedImages(updated);
-              }, 1200);
-            }
-            return updated;
-          });
+  const capturePhoto = useCallback(() => {
+    if (!camera.current) return;
 
-          setPhotoCount((prev) => prev + 1);
-        }
-        setShowFlash(false);
-      }, 50);
+    if (flashMode === "on" || (flashMode === "auto" && Math.random() > 0.5)) {
+      setShowFlash(true);
     }
-  }, [flashMode, addImage, requiredPhotos, onCapturedImages]);
+
+    setTimeout(() => processCapture(camera), 50);
+  }, [flashMode, processCapture]);
 
   const capturePhotoRef = useRef(capturePhoto);
   useEffect(() => {

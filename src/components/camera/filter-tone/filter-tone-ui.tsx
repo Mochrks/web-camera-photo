@@ -10,12 +10,12 @@ import { Artwork } from "@/types/components/filter-tone";
 
 interface FilterToneUIProps {
   isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
-  works: Artwork[];
-  filterRef: React.RefObject<HTMLDivElement>;
+  readonly setIsOpen: (open: boolean) => void;
+  readonly works: Artwork[];
+  readonly filterRef: React.RefObject<HTMLDivElement>;
 }
 
-export function FilterToneUI({ isOpen, setIsOpen, works, filterRef }: FilterToneUIProps) {
+export function FilterToneUI({ isOpen, setIsOpen, works, filterRef }: Readonly<FilterToneUIProps>) {
   return (
     <div className="relative" ref={filterRef}>
       <Button

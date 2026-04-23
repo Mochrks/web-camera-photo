@@ -1,10 +1,8 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { authService } from "@/services/auth.service";
 import { User } from "@/types/services/auth";
 import { toast } from "sonner";
 import { DataTableColumn } from "@/components/shared/data-table";
@@ -13,14 +11,28 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Mail, ShieldCheck, Power, ShieldAlert, Edit2 } from "lucide-react";
 import { userSchema, UserFormValues } from "./user-schema";
+import {
+  useUsers,
+  useSaveUser,
+  useActivateUser,
+  useDeactivateUser,
+} from "@/hooks/use-query/use-users";
 
 export const useUser = () => {
-  const queryClient = useQueryClient();
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
+
+  // TanStack Query Hooks
+  const { data: response, isLoading } = useUsers(search, currentPage, itemsPerPage);
+  const saveMutation = useSaveUser();
+  const activateMutation = useActivateUser();
+  const deactivateMutation = useDeactivateUser();
+
+  const usersData = response?.data || [];
+  const totalPages = (response as any)?.meta?.totalPages || (response as any)?.pages || 1;
 
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
@@ -30,51 +42,6 @@ export const useUser = () => {
       password: "",
       role: "ADMIN",
       isActive: true,
-    },
-  });
-
-  // Fetch Users
-  const { data: response, isLoading } = useQuery({
-    queryKey: ["users", currentPage, search],
-    queryFn: () =>
-      authService.listUsers({
-        search,
-        pagination: { page: currentPage, limit: itemsPerPage },
-      }),
-  });
-
-  const usersData = response?.data || [];
-  const totalPages = response?.pages || 1;
-
-  // Register / Update Mutation
-  const saveMutation = useMutation({
-    mutationFn: (data: any) => authService.updateUser(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-      toast.success(editingUser ? "User updated successfully" : "New user registered");
-      setIsDialogOpen(false);
-      setEditingUser(null);
-      form.reset();
-    },
-    onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Operation failed");
-    },
-  });
-
-  // Toggle status mutations
-  const activateMutation = useMutation({
-    mutationFn: (id: number) => authService.activateAdmin(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-      toast.success("Admin activated");
-    },
-  });
-
-  const deactivateMutation = useMutation({
-    mutationFn: (id: number) => authService.deactivateAdmin(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
-      toast.success("Admin deactivated");
     },
   });
 
@@ -95,7 +62,7 @@ export const useUser = () => {
       form.reset({
         name: user.name,
         email: user.email,
-        role: user.role as "ADMIN" | "SUPER_ADMIN",
+        role: user?.role as "ADMIN" | "SUPER_ADMIN",
         password: "",
         isActive: user.isActive,
       });
@@ -175,7 +142,7 @@ export const useUser = () => {
                 user.isActive ? "text-emerald-600" : "text-rose-600"
               }`}
             >
-              {user.isActive ? "Active" : "Disabled"}
+              {user.isActive ? "Active" : "Inactive"}
             </span>
           </div>
         ),
@@ -230,7 +197,13 @@ export const useUser = () => {
       }
     }
 
-    saveMutation.mutate(payload);
+    saveMutation.mutate(payload, {
+      onSuccess: () => {
+        setIsDialogOpen(false);
+        setEditingUser(null);
+        form.reset();
+      },
+    });
   };
 
   const handleOpenAddDialog = () => {
@@ -250,12 +223,14 @@ export const useUser = () => {
     isLoading,
     currentPage,
     setCurrentPage,
+    totalPages,
+    itemsPerPage,
+    setItemsPerPage,
     search,
     handleSearch,
     form,
     onSubmit,
     currentItems: usersData,
-    pageNumbers,
     handleToggleStatus,
     handleOpenAddDialog,
     editingUser,

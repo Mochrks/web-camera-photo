@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "#", // Adjust if you have a real URL
+    url: "https://photobooth-frontend-eight.vercel.app/",
     title: "Premium Web Photobooth | Digital Studio Experience",
     description:
       "Capture and edit professional photos directly from your browser with our innovative photobooth studio.",
