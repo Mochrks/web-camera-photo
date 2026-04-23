@@ -336,7 +336,7 @@ export const DashboardUI = ({
             <div className="flex items-center justify-between">
               <div className="space-y-1.5">
                 <DialogTitle className="text-3xl font-black flex items-center gap-3">
-                  <div className="p-2.5 bg-indigo-600 rounded-2xl shadow-lg shadow-indigo-200">
+                  <div className="p-2.5 bg-indigo-600 rounded-2xl">
                     <TrendingIcon className="w-6 h-6 text-white" />
                   </div>
                   Transaction History

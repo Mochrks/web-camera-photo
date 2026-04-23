@@ -6,6 +6,7 @@ export const userSchema = z.object({
   password: z.string().optional().or(z.literal("")),
   role: z.enum(["ADMIN", "SUPER_ADMIN"]),
   isActive: z.boolean().default(true),
+  photo: z.any().optional(),
 });
 
 export type UserFormValues = z.infer<typeof userSchema>;

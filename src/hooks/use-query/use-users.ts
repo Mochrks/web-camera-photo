@@ -24,7 +24,7 @@ export const useSaveUser = () => {
     mutationFn: (payload: any) => authService.updateUser(payload),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
-      const isEditing = !!variables.id;
+      const isEditing = variables instanceof FormData ? variables.has("id") : !!variables.id;
       toast.success(isEditing ? "User updated successfully" : "New user registered successfully");
     },
     onError: (error: any) => {
