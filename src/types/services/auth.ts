@@ -23,6 +23,7 @@ export interface User {
   isActive: boolean;
   createdDate: string;
   lastLoginAt: string | null;
+  avatar_url?: string;
 }
 
 export interface LoginResponse {
