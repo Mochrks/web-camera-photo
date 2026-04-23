@@ -65,6 +65,13 @@ export function UserUI({
   handleOpenAddDialog,
   editingUser,
 }: UserUIProps) {
+  let submitButtonContent;
+  if (isSubmitting) {
+    submitButtonContent = <Loader2 className="w-5 h-5 animate-spin" />;
+  } else {
+    submitButtonContent = editingUser ? "Save Changes" : "Create Admin Account";
+  }
+
   return (
     <div className="space-y-4">
       <DataTable
@@ -222,13 +229,7 @@ export function UserUI({
                 disabled={isSubmitting}
                 className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold mt-4 shadow-lg shadow-indigo-100"
               >
-                {isSubmitting ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : editingUser ? (
-                  "Save Changes"
-                ) : (
-                  "Create Admin Account"
-                )}
+                {submitButtonContent}
               </Button>
             </form>
           </Form>

@@ -88,14 +88,11 @@ export const useUser = () => {
           <div className="flex items-center gap-4">
             <Avatar className="h-10 w-10 border-2 border-indigo-50 dark:border-indigo-900/50">
               <AvatarFallback className="bg-indigo-100 text-indigo-600 font-bold uppercase text-[10px]">
-                {user.name[0]}
+                {user?.avatar_url ? <img src={user?.avatar_url} alt={user.name} /> : user.name[0]}
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col text-left">
               <span className="font-bold text-neutral-900 dark:text-white">{user.name}</span>
-              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-tight">
-                ID: #{user.id}
-              </span>
             </div>
           </div>
         ),
@@ -179,8 +176,6 @@ export const useUser = () => {
     ],
     [handleToggleStatus, handleEditClick, currentPage, itemsPerPage]
   );
-
-  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   const onSubmit = (values: UserFormValues) => {
     const payload: any = {
