@@ -10,7 +10,14 @@ export type AdjustmentType =
 export interface FilterItem {
   id: number;
   name: string;
-  adjustments: Record<AdjustmentType, number>;
+  brightness: number;
+  contrast: number;
+  saturation: number;
+  whites: number;
+  blacks: number;
+  sharpness: number;
+  hue: number;
+  display_order?: number;
 }
 
 export interface AdjustmentDef {

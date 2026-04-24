@@ -23,12 +23,12 @@ export const authService = {
     const response = await API("auth.register", {
       data: payload,
     });
-    return response.data?.data || response.data;
+    return response.data;
   },
 
   getCurrentUser: async (): Promise<User> => {
     const response = await API("auth.me");
-    return response.data?.data || response.data;
+    return response.data;
   },
 
   changePassword: async (payload: ChangePasswordRequest): Promise<GenericResponse> => {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { Promo } from "@/types/components/promo";
 import { dummyPromos } from "./promo-constants";
 import { DataTableColumn } from "@/components/shared/data-table";

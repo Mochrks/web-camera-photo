@@ -1,22 +1,24 @@
-import React, { useState, useEffect, useMemo } from "react";
+"use client";
+
+import React, { useState, useMemo, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { Frame } from "@/types/components/frame";
-import { dummyFrames } from "./frame-constants";
 import { DataTableColumn } from "@/components/shared/data-table";
 import { Trash2, Edit2, Maximize2 } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { frameSchema, FrameFormValues } from "./frame-schema";
+import { useFrames, useSaveFrame, useDeleteFrame } from "@/hooks/use-query";
 
 export const useFrame = () => {
-  const [frames, setFrames] = useState<Frame[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [frameToDelete, setFrameToDelete] = useState<Frame | null>(null);
+  const [editingFrame, setEditingFrame] = useState<Frame | null>(null);
 
   const form = useForm<FrameFormValues>({
     resolver: zodResolver(frameSchema),
@@ -27,131 +29,161 @@ export const useFrame = () => {
     },
   });
 
-  useEffect(() => {
-    const storedFrames = localStorage.getItem("frames");
-    if (storedFrames && JSON.parse(storedFrames).length > 0) {
-      setFrames(JSON.parse(storedFrames));
-    } else {
-      setFrames(dummyFrames);
-    }
-  }, []);
+  // Fetch Frames using custom hook
+  const { data: response, isLoading } = useFrames(searchTerm, currentPage, itemsPerPage);
 
-  useEffect(() => {
-    localStorage.setItem("frames", JSON.stringify(frames));
-  }, [frames]);
+  const frames = response?.data || [];
+  const totalPages = response?.meta?.totalPages || 1;
 
-  const filteredFrames = useMemo(() => {
-    return frames.filter((frame) => frame.name.toLowerCase().includes(searchTerm.toLowerCase()));
-  }, [frames, searchTerm]);
+  // Mutations using custom hooks
+  const saveMutation = useSaveFrame();
+  const deleteMutation = useDeleteFrame();
 
-  const frameColumns: DataTableColumn<Frame>[] = [
-    {
-      header: "Preview",
-      render: (item) => (
-        <div className="relative w-12 h-16 bg-neutral-100 dark:bg-neutral-800 rounded-lg overflow-hidden border border-neutral-200 dark:border-neutral-700">
-          <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
-        </div>
-      ),
+  const frameColumns: DataTableColumn<Frame>[] = useMemo(
+    () => [
+      {
+        header: "Preview",
+        render: (item) => (
+          <div className="relative w-12 h-16 bg-neutral-100 dark:bg-neutral-800 rounded-lg overflow-hidden border border-neutral-200 dark:border-neutral-700">
+            <Image src={item.imageUrl} alt={item.name} fill className="object-cover" />
+          </div>
+        ),
+      },
+      {
+        header: "Frame Name",
+        render: (item) => (
+          <div className="flex flex-col">
+            <span className="font-bold text-neutral-900 dark:text-white">{item.name}</span>
+            <span className="text-[10px] text-neutral-400 uppercase tracking-widest font-medium">
+              ID: {item.id}
+            </span>
+          </div>
+        ),
+      },
+      {
+        header: "Dimensions",
+        render: (item) => (
+          <div className="flex items-center gap-1.5 text-xs text-neutral-500 font-medium">
+            <Maximize2 className="w-3 h-3" />
+            {item.width} x {item.height} px
+          </div>
+        ),
+      },
+      {
+        header: "Actions",
+        headerClassName: "text-right",
+        cellClassName: "text-right",
+        render: (item) => (
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => handleEditClick(item)}
+              className="h-9 w-9 rounded-xl transition-all shadow-sm bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400"
+            >
+              <Edit2 className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setFrameToDelete(item)}
+              className="h-9 w-9 rounded-xl transition-all shadow-sm bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400  "
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const handleEditClick = useCallback(
+    (frame: Frame) => {
+      setEditingFrame(frame);
+      form.reset({
+        name: frame.name,
+        width: frame.width,
+        height: frame.height,
+      });
+      setIsDialogOpen(true);
     },
-    {
-      header: "Frame Name",
-      render: (item) => (
-        <div className="flex flex-col">
-          <span className="font-bold text-neutral-900 dark:text-white">{item.name}</span>
-          <span className="text-[10px] text-neutral-400 uppercase tracking-widest font-medium">
-            ID: {item.id}
-          </span>
-        </div>
-      ),
-    },
-    {
-      header: "Dimensions",
-      render: (item) => (
-        <div className="flex items-center gap-1.5 text-xs text-neutral-500 font-medium">
-          <Maximize2 className="w-3 h-3" />
-          {item.width} x {item.height} px
-        </div>
-      ),
-    },
-    {
-      header: "Actions",
-      headerClassName: "text-right",
-      cellClassName: "text-right",
-      render: (item) => (
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 rounded-xl transition-all shadow-sm bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400"
-          >
-            <Edit2 className="w-4 h-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setFrameToDelete(item)}
-            className="h-9 w-9 rounded-xl transition-all shadow-sm bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400  "
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-        </div>
-      ),
-    },
-  ];
+    [form]
+  );
+
+  const handleAddClick = useCallback(() => {
+    setEditingFrame(null);
+    form.reset({
+      name: "",
+      width: 1200,
+      height: 1800,
+    });
+    setIsDialogOpen(true);
+  }, [form]);
 
   const onSubmit = (values: FrameFormValues) => {
-    if (!values.image) {
-      toast.error("Please upload an image", { position: "top-right" });
+    const formData = new FormData();
+    formData.append("name", values.name);
+    formData.append("width", values.width.toString());
+    formData.append("height", values.height.toString());
+    formData.append("display_order", "1");
+
+    if (editingFrame) {
+      formData.append("id", editingFrame.id.toString());
+    }
+
+    if (values.image) {
+      formData.append("image", values.image);
+    } else if (!editingFrame) {
+      toast.error("Please upload an image for new frame");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const newFrameWithId: Frame = {
-        id: Date.now(),
-        name: values.name,
-        width: values.width,
-        height: values.height,
-        imageUrl: reader.result as string,
-      };
-      setFrames([...frames, newFrameWithId]);
-      toast.success(`Frame "${values.name}" added successfully`, { position: "top-right" });
-      form.reset();
-      setIsDialogOpen(false);
-    };
-    reader.readAsDataURL(values.image);
+    saveMutation.mutate(formData, {
+      onSuccess: () => {
+        setIsDialogOpen(false);
+        setEditingFrame(null);
+        form.reset();
+      },
+    });
   };
 
-  const confirmDeleteFrame = (frame: Frame) => {
-    setFrameToDelete(frame);
-  };
-
-  const handleDeleteFrame = () => {
+  const handleDeleteFrame = useCallback(() => {
     if (!frameToDelete) return;
-    const updatedFrames = frames.filter((f) => f.id !== frameToDelete.id);
-    setFrames(updatedFrames);
-    toast.success(`Frame "${frameToDelete.name}" deleted successfully`, { position: "top-right" });
-    setFrameToDelete(null);
+    deleteMutation.mutate(frameToDelete.id, {
+      onSuccess: () => {
+        setFrameToDelete(null);
+      },
+    });
+  }, [deleteMutation, frameToDelete]);
+
+  const handleSearch = (value: string) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
   };
 
   return {
-    frames: filteredFrames.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage),
-    allFrames: frames,
+    frames,
     frameColumns,
     isDialogOpen,
     setIsDialogOpen,
     searchTerm,
-    setSearchTerm,
+    setSearchTerm: handleSearch,
     currentPage,
     setCurrentPage,
     itemsPerPage,
     setItemsPerPage,
-    totalPages: Math.ceil(filteredFrames.length / itemsPerPage),
+    totalPages,
     frameToDelete,
     setFrameToDelete,
     onSubmit,
     form,
-    confirmDeleteFrame,
     handleDeleteFrame,
+    isLoading,
+    isSaving: saveMutation.isPending,
+    isDeleting: deleteMutation.isPending,
+    editingFrame,
+    handleAddClick,
   };
 };

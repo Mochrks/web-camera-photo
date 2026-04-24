@@ -5,11 +5,21 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Paintbrush, Plus } from "lucide-react";
+import { Paintbrush, Plus, Loader2 } from "lucide-react";
 import { FilterItem } from "@/types/components/filter";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, DataTableColumn } from "@/components/shared/data-table";
 import { filterAdjustments as adjustments } from "./filter-constants";
+
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface FilterUIProps {
   currentPage: number;
@@ -26,7 +36,12 @@ interface FilterUIProps {
   currentItems: FilterItem[];
   columns: DataTableColumn<FilterItem>[];
   handleAddFilter: () => void;
-  handleDeleteFilter: (id: number, name: string) => void;
+  isLoading: boolean;
+  isSaving: boolean;
+  isDeleting: boolean;
+  filterToDelete: FilterItem | null;
+  setFilterToDelete: (filter: FilterItem | null) => void;
+  handleDeleteConfirm: () => void;
 }
 
 export function FilterUI({
@@ -44,7 +59,25 @@ export function FilterUI({
   currentItems,
   columns,
   handleAddFilter,
+  isLoading,
+  isSaving,
+  isDeleting,
+  filterToDelete,
+  setFilterToDelete,
+  handleDeleteConfirm,
 }: Readonly<FilterUIProps>) {
+  let submitButtonContent: React.ReactNode = "Create Filter Profile";
+  if (isSaving) {
+    submitButtonContent = (
+      <>
+        <Loader2 className="w-4 h-4 animate-spin" />
+        Saving...
+      </>
+    );
+  } else if (newFilter.id) {
+    submitButtonContent = "Update Filter";
+  }
+
   return (
     <div className="space-y-8 pb-10">
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -53,7 +86,7 @@ export function FilterUI({
           description="Customize and manage real-time post-processing effects."
           data={currentItems}
           columns={columns}
-          isLoading={false}
+          isLoading={isLoading}
           onSearch={setSearchTerm}
           searchPlaceholder="Search filters..."
           actionButton={{
@@ -81,7 +114,7 @@ export function FilterUI({
               <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/10">
                 <Paintbrush className="w-6 h-6 text-indigo-600" />
               </div>
-              New Creative Filter
+              {newFilter.id ? "Edit Filter Profile" : "New Creative Filter"}
             </DialogTitle>
           </DialogHeader>
 
@@ -126,21 +159,18 @@ export function FilterUI({
                         {adjustment.label}
                       </div>
                       <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded-md">
-                        {newFilter.adjustments[adjustment.type]}
+                        {newFilter[adjustment.type as keyof FilterItem]}
                         {adjustment.type === "hue" ? "°" : "%"}
                       </span>
                     </div>
                     <Slider
-                      value={[newFilter.adjustments[adjustment.type]]}
+                      value={[newFilter[adjustment.type as keyof FilterItem] as number]}
                       max={adjustment.type === "hue" ? 360 : 100}
                       step={1}
                       onValueChange={(value) =>
                         setNewFilter({
                           ...newFilter,
-                          adjustments: {
-                            ...newFilter.adjustments,
-                            [adjustment.type]: value[0],
-                          },
+                          [adjustment.type]: value[0],
                         })
                       }
                       className="py-2"
@@ -153,12 +183,52 @@ export function FilterUI({
 
           <Button
             onClick={handleAddFilter}
-            className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none gap-2 font-bold transition-all active:scale-95"
+            disabled={isSaving}
+            className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none gap-2 font-bold transition-all active:scale-95 disabled:opacity-50"
           >
-            Create Filter Profile
+            {submitButtonContent}
           </Button>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={!!filterToDelete}
+        onOpenChange={(open) => !open && !isDeleting && setFilterToDelete(null)}
+      >
+        <AlertDialogContent className="rounded-3xl border-none shadow-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
+              Delete this filter?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-neutral-500 dark:text-neutral-400">
+              This will permanently remove the &quot;{filterToDelete?.name}&quot; effect from all
+              stations.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel
+              disabled={isDeleting}
+              className="rounded-xl border-none bg-neutral-100 font-bold text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-colors"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <Button
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition-all active:scale-95 min-w-[120px] gap-2"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Confirm Delete"
+              )}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
