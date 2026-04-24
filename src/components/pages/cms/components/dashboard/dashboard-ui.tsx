@@ -1,15 +1,8 @@
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import {
-  Loader2,
-  AlertCircle,
-  MoreHorizontal,
-  ArrowUpRight,
-  Sparkles,
-  LayoutGrid,
-  Search,
-  Filter,
-} from "lucide-react";
+import { Loader2, AlertCircle, ArrowUpRight, Sparkles, LayoutGrid } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -28,7 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DataTable } from "@/components/shared/data-table";
-import { Input } from "@/components/ui/input";
+import { AnimatedCounter, fadeInUp, staggerContainer } from "@/utils/motion";
 
 interface DashboardUIProps {
   stats: any[];
@@ -73,7 +66,6 @@ export const DashboardUI = ({
   setTransactionLimit,
   totalTransactionPages,
   paginatedTransactions,
-  allTransactions,
   transactionColumns,
 }: DashboardUIProps) => {
   if (isLoading) {
@@ -146,13 +138,16 @@ export const DashboardUI = ({
       </div>
 
       {/* Stats Grid */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <motion.div
+        variants={staggerContainer}
+        initial="initial"
+        animate="animate"
+        className="grid gap-6 md:grid-cols-2 lg:grid-cols-4"
+      >
         {stats.map((stat, index) => (
           <motion.div
             key={index}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
+            variants={fadeInUp}
             className="border border-neutral-200 dark:border-neutral-800 rounded-xl"
           >
             <Card className="border-none shadow-sm bg-white dark:bg-neutral-900 overflow-hidden group hover:shadow-md transition-shadow">
@@ -176,14 +171,14 @@ export const DashboardUI = ({
                     {stat.label}
                   </p>
                   <h3 className="text-3xl font-extrabold text-neutral-900 dark:text-white">
-                    {stat.value}
+                    <AnimatedCounter value={stat.value} />
                   </h3>
                 </div>
               </CardContent>
             </Card>
           </motion.div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Main Content Sections */}
       <div className="grid gap-8 lg:grid-cols-3">
@@ -215,9 +210,13 @@ export const DashboardUI = ({
               </TableHeader>
               <TableBody>
                 {recentTransactions.map((tx, idx) => (
-                  <TableRow
+                  <motion.tr
                     key={idx}
-                    className="border-neutral-50 dark:border-neutral-800 hover:bg-neutral-50/30 dark:hover:bg-neutral-800/20 transition-colors"
+                    variants={fadeInUp}
+                    initial="initial"
+                    animate="animate"
+                    transition={{ delay: idx * 0.05 }}
+                    className="border-neutral-50 dark:border-neutral-800 hover:bg-neutral-50/30 dark:hover:bg-neutral-800/20 transition-colors border-b last:border-0"
                   >
                     <TableCell className="pl-6 py-4">
                       <div className="flex flex-col">
@@ -247,7 +246,7 @@ export const DashboardUI = ({
                     <TableCell className="text-right pr-6 font-bold text-neutral-900 dark:text-white">
                       {tx.amount}
                     </TableCell>
-                  </TableRow>
+                  </motion.tr>
                 ))}
               </TableBody>
             </Table>
@@ -279,53 +278,72 @@ export const DashboardUI = ({
                   <p className="text-sm font-bold text-neutral-900 dark:text-white">
                     Conversion Rate
                   </p>
-                  <p className="text-2xl font-black text-indigo-600">68%</p>
+                  <p className="text-2xl font-black text-indigo-600">
+                    <AnimatedCounter value="68%" />
+                  </p>
                 </div>
               </div>
               <div className="h-2 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-                <div className="w-[68%] h-full bg-indigo-600 rounded-full" />
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: "68%" }}
+                  transition={{ duration: 1, ease: "easeOut" }}
+                  className="h-full bg-indigo-600 rounded-full"
+                />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50">
                   <p className="text-xs text-neutral-400 font-bold uppercase mb-1">
                     Session Duration
                   </p>
-                  <p className="text-lg font-bold">4m 32s</p>
+                  <p className="text-lg font-bold">
+                    <AnimatedCounter value="4.5" />
+                    <span className="text-xs ml-1">m</span>
+                  </p>
                 </div>
                 <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50">
                   <p className="text-xs text-neutral-400 font-bold uppercase mb-1">Bounce Rate</p>
-                  <p className="text-lg font-bold">12.4%</p>
+                  <p className="text-lg font-bold">
+                    <AnimatedCounter value="12.4%" />
+                  </p>
                 </div>
               </div>
             </div>
           </Card>
 
-          <Card className="border-none shadow-xl bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl overflow-hidden p-6 text-white">
-            <div className="flex items-start justify-between mb-6">
-              <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center">
-                <LayoutGrid className="w-6 h-6" />
+          <motion.div variants={fadeInUp} initial="initial" animate="animate">
+            <Card className="border-none shadow-xl bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl overflow-hidden p-6 text-white">
+              <div className="flex items-start justify-between mb-6">
+                <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center">
+                  <LayoutGrid className="w-6 h-6" />
+                </div>
+                <Badge className="bg-white/20 backdrop-blur-md border-none text-[10px] font-bold">
+                  SYSTEM LIVE
+                </Badge>
               </div>
-              <Badge className="bg-white/20 backdrop-blur-md border-none text-[10px] font-bold">
-                SYSTEM LIVE
-              </Badge>
-            </div>
-            <h3 className="font-bold text-xl mb-1">Studio Health</h3>
-            <p className="text-white/70 text-xs mb-6 font-medium leading-relaxed">
-              Real-time monitoring of your booth infrastructure and cloud assets.
-            </p>
+              <h3 className="font-bold text-xl mb-1">Studio Health</h3>
+              <p className="text-white/70 text-xs mb-6 font-medium leading-relaxed">
+                Real-time monitoring of your booth infrastructure and cloud assets.
+              </p>
 
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/60">
-                  <span>Cloud Storage</span>
-                  <span>72% Used</span>
-                </div>
-                <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                  <div className="w-[72%] h-full bg-white rounded-full shadow-[0_0_8px_white]" />
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/60">
+                    <span>Cloud Storage</span>
+                    <span>72% Used</span>
+                  </div>
+                  <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: "72%" }}
+                      transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
+                      className="h-full bg-white rounded-full shadow-[0_0_8px_white]"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          </Card>
+            </Card>
+          </motion.div>
         </div>
       </div>
 

@@ -29,9 +29,10 @@ export const ChooseFilterCTAUI = ({
           </Button>
         </div>
       )}
-      <div
+      <button
+        type="button"
         onClick={toggleOpen}
-        className="flex items-center justify-center w-full h-full p-5 cursor-pointer rounded-xl text-white shadow-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500"
+        className="flex items-center justify-center w-full h-full p-5 rounded-xl text-white shadow-lg bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 border-none cursor-pointer"
       >
         <Settings2 className="w-6 h-6 mr-5" />
         <ChevronUp
@@ -39,7 +40,7 @@ export const ChooseFilterCTAUI = ({
             isOpen ? "rotate-180" : ""
           }`}
         />
-      </div>
+      </button>
     </div>
   );
 };

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useDispatch } from "react-redux";
 import { setCredentials, logout as logoutAction } from "@/store/slices/authSlice";
-import { AxiosError } from "axios";
 
 /**
  * Hook for authentication operations
@@ -35,11 +34,8 @@ export const useLogin = () => {
       // Redirect to CMS dashboard
       router.push("/cms");
     },
-    onError: (error: AxiosError<{ message: string }>) => {
-      const serverMessage = error?.response?.data?.message;
-      const axiosMessage = error?.message;
-
-      toast.error(serverMessage || axiosMessage || "Login failed. Please check your credentials.");
+    onError: (error: any) => {
+      toast.error(error.message || "Login failed. Please check your credentials.");
     },
   });
 };

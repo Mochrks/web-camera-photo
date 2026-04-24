@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ReactNode, useId } from "react";
+import React, { ReactNode, useId, useState, useEffect } from "react";
 import {
   Table,
   TableBody,
@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import Image from "next/image";
+import { useDebounce } from "@/hooks/use-global";
 
 export interface DataTableColumn<T> {
   readonly header: string;
@@ -39,6 +40,7 @@ interface DataTableProps<T> {
   readonly columns: DataTableColumn<T>[];
   readonly isLoading?: boolean;
   readonly searchPlaceholder?: string;
+  readonly initialSearchValue?: string;
   readonly onSearch?: (value: string) => void;
   readonly pagination?: {
     readonly currentPage: number;
@@ -67,12 +69,26 @@ export function DataTable<T extends { id: string | number }>({
   columns,
   isLoading = false,
   searchPlaceholder = "Search...",
+  initialSearchValue = "",
   onSearch,
   pagination,
   actionButton,
   emptyState,
 }: Readonly<DataTableProps<T>>) {
   const searchInputId = useId();
+  const [localSearch, setLocalSearch] = useState(initialSearchValue);
+  const debouncedSearch = useDebounce(localSearch, 500);
+
+  useEffect(() => {
+    // Only trigger search if at least 3 chars or empty
+    const finalSearch =
+      debouncedSearch.length >= 3 || debouncedSearch === "" ? debouncedSearch : "";
+
+    // We only call onSearch if it has changed from the external state's perspective
+    // Note: initialSearchValue helps sync if needed
+    onSearch?.(finalSearch);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch]);
 
   const renderTableContent = () => {
     if (isLoading) {
@@ -279,7 +295,8 @@ export function DataTable<T extends { id: string | number }>({
               <Input
                 id={searchInputId}
                 placeholder={searchPlaceholder}
-                onChange={(e) => onSearch(e.target.value)}
+                value={localSearch}
+                onChange={(e) => setLocalSearch(e.target.value)}
                 className="pl-10 h-10 w-64 bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 rounded-xl"
               />
             </div>
@@ -425,7 +442,7 @@ export function DataTable<T extends { id: string | number }>({
                         size="icon"
                         className={`h-8 w-8 rounded-lg font-bold text-xs transition-all ${
                           isActive
-                            ? "bg-indigo-600 text-white "
+                            ? "bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white "
                             : "border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         }`}
                         onClick={() => pagination.onPageChange(pageNum)}

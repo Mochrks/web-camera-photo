@@ -146,7 +146,7 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
                   <div className="flex items-center justify-between">
                     <div className="space-y-1">
                       <h3 className="text-xl font-black flex items-center gap-2">
-                        Activity
+                        <span>Activity</span>
                         <span className="px-2 py-0.5 bg-indigo-600 text-[10px] text-white rounded-full">
                           3 New
                         </span>
@@ -318,8 +318,10 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
 
       {/* Mobile Overlay */}
       {isMobileMenuOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"
+        <button
+          type="button"
+          aria-label="Close mobile menu"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden border-none p-0 outline-none"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}

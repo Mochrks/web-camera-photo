@@ -10,7 +10,7 @@ import {
   AdjustmentCategory,
   AdvancedEditorProps,
 } from "@/types/components/advanced-editor";
-import { PRESETS, ADJUSTMENTS } from "./constants";
+import { PRESETS, ADJUSTMENTS } from "./advanced-editor-constants";
 import { RefObject } from "react";
 
 interface AdvancedEditorUIProps extends AdvancedEditorProps {

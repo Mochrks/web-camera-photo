@@ -39,3 +39,14 @@ export interface GenericResponse {
   success: boolean;
   message: string;
 }
+
+export interface UserListResponse {
+  success: boolean;
+  data: User[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}

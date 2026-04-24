@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useId, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store";
+import { getDisplayName, getDisplayRole } from "@/helpers/user";
 import { settingsSchema, SettingsFormValues } from "./settings-schema";
 
 export const useSettings = () => {
@@ -69,10 +70,36 @@ export const useSettings = () => {
     [updateProfileMutation]
   );
 
+  const fullNameId = useId();
+  const emailId = useId();
+  const currentPasswordId = useId();
+  const newPasswordId = useId();
+  const confirmPasswordId = useId();
+
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const displayName = getDisplayName(user);
+  const displayRole = getDisplayRole(user);
+
   return {
     user,
     form,
     handleProfileUpdate,
     isUpdatingProfile: updateProfileMutation.isPending,
+    fullNameId,
+    emailId,
+    currentPasswordId,
+    newPasswordId,
+    confirmPasswordId,
+    showCurrentPassword,
+    setShowCurrentPassword,
+    showNewPassword,
+    setShowNewPassword,
+    showConfirmPassword,
+    setShowConfirmPassword,
+    displayName,
+    displayRole,
   };
 };

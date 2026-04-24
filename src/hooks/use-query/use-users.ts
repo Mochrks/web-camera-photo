@@ -22,13 +22,16 @@ export const useSaveUser = () => {
 
   return useMutation({
     mutationFn: (payload: any) => authService.updateUser(payload),
-    onSuccess: (_, variables) => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
       const isEditing = variables instanceof FormData ? variables.has("id") : !!variables.id;
-      toast.success(isEditing ? "User updated successfully" : "New user registered successfully");
+      const defaultMessage = isEditing
+        ? "User updated successfully"
+        : "New user registered successfully";
+      toast.success(defaultMessage);
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to save user information");
+      toast.error(error.message || "Failed to save user information");
     },
   });
 };
@@ -46,7 +49,7 @@ export const useActivateUser = () => {
       toast.success("User access has been activated");
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to activate user");
+      toast.error(error.message || "Failed to activate user");
     },
   });
 };
@@ -64,7 +67,7 @@ export const useDeactivateUser = () => {
       toast.success("User access has been deactivated");
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to deactivate user");
+      toast.error(error.message || "Failed to deactivate user");
     },
   });
 };

@@ -49,10 +49,32 @@ const endpoint: Record<string, any> = {
       url: "/users/:id",
     },
   },
-  dashboard: {
-    stats: {
-      method: "get",
-      url: "/dashboard/stats",
+  filters: {
+    list: {
+      method: "post",
+      url: "/filters/list",
+    },
+    create: {
+      method: "post",
+      url: "/filters/create",
+    },
+    delete: {
+      method: "delete",
+      url: "/filters/delete/:id",
+    },
+  },
+  frames: {
+    list: {
+      method: "post",
+      url: "/frames/list",
+    },
+    create: {
+      method: "post",
+      url: "/frames/create",
+    },
+    delete: {
+      method: "delete",
+      url: "/frames/delete/:id",
     },
   },
 };

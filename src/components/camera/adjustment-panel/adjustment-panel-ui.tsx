@@ -3,18 +3,10 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import {
-  Sun,
-  Contrast,
-  Palette,
-  Square,
-  CircleDot,
-  Paintbrush,
-  Sliders,
-  Brush,
-} from "lucide-react";
+import { Sliders } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AdjustmentType, AdjustmentItem } from "@/types/components/adjustment-panel";
+import { AdjustmentType } from "@/types/components/adjustment-panel";
+import { adjustments } from "./adjustment-panel-constants";
 
 interface AdjustmentPanelUIProps {
   readonly isOpen: boolean;
@@ -26,16 +18,6 @@ interface AdjustmentPanelUIProps {
   readonly handleSliderChange: (type: AdjustmentType, value: number[]) => void;
   readonly toggleAdjustment: (type: AdjustmentType) => void;
 }
-
-const adjustments: AdjustmentItem[] = [
-  { type: "brightness", icon: <Sun className="w-4 h-4" />, label: "Brightness" },
-  { type: "contrast", icon: <Contrast className="w-4 h-4" />, label: "Contrast" },
-  { type: "saturation", icon: <Palette className="w-4 h-4" />, label: "Saturation" },
-  { type: "whites", icon: <Square className="w-4 h-4 fill-current" />, label: "Whites" },
-  { type: "blacks", icon: <Brush className="w-4 h-4 " />, label: "Blacks" },
-  { type: "sharpness", icon: <CircleDot className="w-4 h-4" />, label: "Sharpness" },
-  { type: "hue", icon: <Paintbrush className="w-4 h-4" />, label: "Hue" },
-];
 
 export function AdjustmentPanelUI({
   isOpen,

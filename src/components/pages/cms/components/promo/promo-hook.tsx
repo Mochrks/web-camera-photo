@@ -1,25 +1,15 @@
 import { useState, useEffect } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { Promo } from "@/types/components/promo";
+import { dummyPromos } from "./promo-constants";
 import { DataTableColumn } from "@/components/shared/data-table";
 import { Ticket, Percent, Image as ImageIcon, Edit2, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-
 export const usePromo = () => {
   const [promos, setPromos] = useState<Promo[]>([]);
+  const [promoToDelete, setPromoToDelete] = useState<Promo | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
   const [search, setSearch] = useState("");
@@ -36,49 +26,6 @@ export const usePromo = () => {
     if (storedPromos && JSON.parse(storedPromos).length > 0) {
       setPromos(JSON.parse(storedPromos));
     } else {
-      // Initial dummy data
-      const dummyPromos: Promo[] = [
-        {
-          id: 1,
-          name: "Grand Opening Special",
-          code: "WELCOME2026",
-          discount: 50,
-          image:
-            "https://images.unsplash.com/photo-1513151233558-d860c5398176?q=80&w=800&auto=format&fit=crop",
-        },
-        {
-          id: 2,
-          name: "Summer Vibes 2026",
-          code: "SUMMER20",
-          discount: 20,
-          image:
-            "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800&auto=format&fit=crop",
-        },
-        {
-          id: 3,
-          name: "Wedding Bundle",
-          code: "LOVEFOREVER",
-          discount: 15,
-          image:
-            "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=800&auto=format&fit=crop",
-        },
-        {
-          id: 4,
-          name: "Flash Sale Friday",
-          code: "FLASH30",
-          discount: 30,
-          image:
-            "https://images.unsplash.com/photo-1563013544-824ae1b704d3?q=80&w=800&auto=format&fit=crop",
-        },
-        {
-          id: 5,
-          name: "New Year Bash",
-          code: "NY2027",
-          discount: 25,
-          image:
-            "https://images.unsplash.com/photo-1467810563316-b5476525c0f9?q=80&w=800&auto=format&fit=crop",
-        },
-      ];
       setPromos(dummyPromos);
     }
   }, []);
@@ -98,8 +45,6 @@ export const usePromo = () => {
   const currentItems = filteredPromos.slice(indexOfFirstItem, indexOfLastItem);
 
   const totalPages = Math.ceil(filteredPromos.length / itemsPerPage);
-  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
-
   const handleSearch = (value: string) => {
     setSearch(value);
     setCurrentPage(1);
@@ -215,37 +160,15 @@ export const usePromo = () => {
           >
             <Edit2 className="w-4 h-4" />
           </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                title="Delete Promo"
-                className="h-9 w-9 rounded-xl transition-all shadow-sm bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400"
-              >
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="rounded-3xl">
-              <AlertDialogHeader>
-                <AlertDialogTitle className="text-xl font-bold">End campaign?</AlertDialogTitle>
-                <AlertDialogDescription className="text-neutral-500">
-                  This will deactivate the &quot;{item.name}&quot; code immediately.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter className="gap-2">
-                <AlertDialogCancel className="rounded-xl border-none bg-neutral-100 font-bold">
-                  Cancel
-                </AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => handleDeletePromo(item.id, item.name)}
-                  className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold"
-                >
-                  Confirm Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          <Button
+            variant="ghost"
+            size="icon"
+            title="Delete Promo"
+            onClick={() => setPromoToDelete(item)}
+            className="h-9 w-9 rounded-xl transition-all shadow-sm bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400"
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
         </div>
       ),
     },
@@ -270,5 +193,7 @@ export const usePromo = () => {
     handleImageUpload,
     handleAddPromo,
     handleDeletePromo,
+    promoToDelete,
+    setPromoToDelete,
   };
 };

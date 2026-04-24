@@ -1,41 +1,22 @@
 import axios, { AxiosError } from "axios";
 import { getCookie, removeCookie } from "@/helpers/cookie";
-import { BASE_TYPE_CODE_MAP, SERVICE_HOST, SERVICE_MOCK } from "@/constants/api";
+import { SERVICE_HOSTS } from "@/constants/api";
 import { CustomError } from "@/types/api";
 
 /**
  * Advanced Axios Configuration
  */
 
-const convertToBaseTypeCode = (endpointName: string): string => {
-  if (!endpointName) return "";
-  return BASE_TYPE_CODE_MAP[endpointName] || `/${endpointName}-service`;
-};
-
-export const getBaseUrl = (baseType?: string, isMock?: boolean) => {
-  const baseUrl = isMock ? SERVICE_MOCK : SERVICE_HOST;
-  return baseUrl + convertToBaseTypeCode(baseType || "");
-};
-
-const getCorsProxyUrl = (url: string): string => {
-  if (typeof globalThis.window === "undefined") {
-    return url;
+export const getBaseUrl = (baseType?: string) => {
+  if (baseType && baseType in SERVICE_HOSTS) {
+    return SERVICE_HOSTS[baseType as keyof typeof SERVICE_HOSTS];
   }
-  return `/api/proxy?url=${encodeURIComponent(url)}`;
-};
 
-export const buildMockRequestConfig = (config: any) => {
-  if (config.isMock) {
-    const fullUrl = `${config.baseURL}${config.url}`;
-    config.url = getCorsProxyUrl(fullUrl);
-    config.baseURL = "";
-    config.withCredentials = false;
-  }
-  return config;
+  return SERVICE_HOSTS.auth; // Default to auth/user service
 };
 
 const apiClient = axios.create({
-  baseURL: SERVICE_HOST,
+  baseURL: SERVICE_HOSTS.auth,
   timeout: 15000, // 15 seconds timeout
   headers: {
     "Accept-Language": "id",
@@ -73,13 +54,7 @@ apiClient.interceptors.response.use(
     return response;
   },
   async (error: AxiosError) => {
-    let customError: CustomError = {
-      data: null,
-      dataNonJson: null,
-      message: "Unknown error",
-      rawError: error,
-      status: null,
-    };
+    let customError: CustomError;
 
     if (error.response) {
       const responseType = error.config?.responseType || error.response.config?.responseType;
