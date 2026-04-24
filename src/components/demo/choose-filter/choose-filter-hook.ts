@@ -1,8 +1,6 @@
 import React from "react";
 import { FilterData, Artwork } from "@/types/components/choose-filter";
-
-const DEFAULT_IMAGE =
-  "https://photoshopdesire.com/wp-content/uploads/2018/10/Before-How-to-Get-Dark-and-Moody-Tones-Color-Effect-in-Photoshop.jpg";
+import { DEFAULT_IMAGE } from "@/constants/general";
 
 export const useChooseFilter = () => {
   const [works, setWorks] = React.useState<Artwork[]>([]);

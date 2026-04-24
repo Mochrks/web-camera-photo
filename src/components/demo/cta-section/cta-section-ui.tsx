@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Camera, ArrowUpRight, Github, Instagram, Twitter } from "lucide-react";
+import { Camera, ArrowUpRight } from "lucide-react";
 import { CTASectionProps } from "@/types/components/cta-section";
 
 interface CTASectionUIProps extends CTASectionProps {}
@@ -65,11 +65,6 @@ export const CTASectionUI = (props: CTASectionUIProps) => {
                 Elevating the art of event photography through high-end engineering and cinematic
                 aesthetics.
               </p>
-              <div className="flex items-center justify-center md:justify-start gap-6 mt-8">
-                <Instagram className="w-5 h-5 text-neutral-400 hover:text-white cursor-pointer transition-colors" />
-                <Twitter className="w-5 h-5 text-neutral-400 hover:text-white cursor-pointer transition-colors" />
-                <Github className="w-5 h-5 text-neutral-400 hover:text-white cursor-pointer transition-colors" />
-              </div>
             </div>
 
             <div>

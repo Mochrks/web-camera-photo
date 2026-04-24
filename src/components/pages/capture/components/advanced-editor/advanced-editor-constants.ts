@@ -5,7 +5,6 @@ import {
   Square,
   CircleDot,
   Paintbrush,
-  Sliders,
   Sparkles,
   Cloud,
   Wind,

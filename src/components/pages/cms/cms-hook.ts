@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { Home, Sparkles, LayoutGrid, Users, Tag, Settings } from "lucide-react";
-import { NavItem } from "@/types/components/cms";
+import { useState, useEffect, useCallback } from "react";
+
 import { useLogout } from "@/hooks/use-query/use-auth";
 import { useSelector } from "react-redux";
 import { RootState } from "@/store";
+import { navItems } from "./cms-constants";
 
 export const useCMS = () => {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -25,18 +25,6 @@ export const useCMS = () => {
       return () => globalThis.window.removeEventListener("resize", handleResize);
     }
   }, []);
-
-  const navItems = useMemo<NavItem[]>(
-    () => [
-      { name: "Dashboard", icon: Home, key: "dashboard" },
-      { name: "Filters & Tones", icon: Sparkles, key: "filter" },
-      { name: "Photo Frames", icon: LayoutGrid, key: "frame" },
-      { name: "User Management", icon: Users, key: "users" },
-      { name: "Promotions", icon: Tag, key: "promo" },
-      { name: "Profile Settings", icon: Settings, key: "settings" },
-    ],
-    []
-  );
 
   const { mutate: logout } = useLogout();
 

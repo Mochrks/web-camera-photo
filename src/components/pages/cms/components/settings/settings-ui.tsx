@@ -1,12 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { APP_FULL_VERSION } from "@/utils/version";
-import { getInitials, getDisplayName, getDisplayRole } from "@/helpers/user";
+import { getInitials } from "@/helpers/user";
 import { User } from "@/types/store/auth";
 import {
   Form,
@@ -24,6 +23,19 @@ interface SettingsUIProps {
   form: UseFormReturn<SettingsFormValues>;
   handleProfileUpdate: (values: SettingsFormValues) => void;
   isUpdatingProfile: boolean;
+  fullNameId: string;
+  emailId: string;
+  currentPasswordId: string;
+  newPasswordId: string;
+  confirmPasswordId: string;
+  showCurrentPassword: boolean;
+  setShowCurrentPassword: (show: boolean) => void;
+  showNewPassword: boolean;
+  setShowNewPassword: (show: boolean) => void;
+  showConfirmPassword: boolean;
+  setShowConfirmPassword: (show: boolean) => void;
+  displayName: string;
+  displayRole: string;
 }
 
 export const SettingsUI = ({
@@ -31,20 +43,20 @@ export const SettingsUI = ({
   form,
   handleProfileUpdate,
   isUpdatingProfile,
+  fullNameId,
+  emailId,
+  currentPasswordId,
+  newPasswordId,
+  confirmPasswordId,
+  showCurrentPassword,
+  setShowCurrentPassword,
+  showNewPassword,
+  setShowNewPassword,
+  showConfirmPassword,
+  setShowConfirmPassword,
+  displayName,
+  displayRole,
 }: SettingsUIProps) => {
-  const fullNameId = useId();
-  const emailId = useId();
-  const currentPasswordId = useId();
-  const newPasswordId = useId();
-  const confirmPasswordId = useId();
-
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const displayName = getDisplayName(user);
-  const displayRole = getDisplayRole(user);
-
   return (
     <div className="p-4 sm:p-2">
       <Form {...form}>
@@ -206,7 +218,7 @@ export const SettingsUI = ({
               <Button
                 type="submit"
                 disabled={isUpdatingProfile || !form.formState.isValid}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl h-12 px-8 font-bold shadow-lg shadow-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl h-12 px-8 font-bold  disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
                 {isUpdatingProfile ? (
                   <>

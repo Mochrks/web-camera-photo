@@ -5,7 +5,16 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Toaster } from "react-hot-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface PromoUIProps {
   readonly currentPage: number;
@@ -25,6 +34,8 @@ interface PromoUIProps {
   readonly handleImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   readonly handleAddPromo: () => void;
   readonly handleDeletePromo: (id: number, name: string) => void;
+  readonly promoToDelete: Promo | null;
+  readonly setPromoToDelete: (promo: Promo | null) => void;
 }
 
 export function PromoUI({
@@ -44,6 +55,9 @@ export function PromoUI({
   isLoading,
   handleImageUpload,
   handleAddPromo,
+  handleDeletePromo,
+  promoToDelete,
+  setPromoToDelete,
 }: PromoUIProps) {
   return (
     <div className="space-y-4">
@@ -157,6 +171,33 @@ export function PromoUI({
           </Button>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!promoToDelete} onOpenChange={(open) => !open && setPromoToDelete(null)}>
+        <AlertDialogContent className="rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl font-bold">End campaign?</AlertDialogTitle>
+            <AlertDialogDescription className="text-neutral-500">
+              This will deactivate the &quot;{promoToDelete?.name}&quot; code immediately.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel className="rounded-xl border-none bg-neutral-100 font-bold dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (promoToDelete) {
+                  handleDeletePromo(promoToDelete.id, promoToDelete.name);
+                  setPromoToDelete(null);
+                }
+              }}
+              className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold"
+            >
+              Confirm Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

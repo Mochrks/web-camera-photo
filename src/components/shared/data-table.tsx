@@ -425,7 +425,7 @@ export function DataTable<T extends { id: string | number }>({
                         size="icon"
                         className={`h-8 w-8 rounded-lg font-bold text-xs transition-all ${
                           isActive
-                            ? "bg-indigo-600 text-white "
+                            ? "bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white "
                             : "border-neutral-200 dark:border-neutral-800 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         }`}
                         onClick={() => pagination.onPageChange(pageNum)}

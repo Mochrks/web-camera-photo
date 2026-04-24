@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ColorPickerCTAProps } from "@/types/components/color-picker-cta";
 
-export const useColorPickerCTA = ({ onColorChange }: ColorPickerCTAProps) => {
+export const useColorPickerCTA = ({ onColorChange }: Readonly<ColorPickerCTAProps>) => {
   const [isOpen, setIsOpen] = useState(false);
   const [tempColor, setTempColor] = useState("#000000");
 

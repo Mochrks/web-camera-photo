@@ -1,15 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import {
-  Loader2,
-  AlertCircle,
-  MoreHorizontal,
-  ArrowUpRight,
-  Sparkles,
-  LayoutGrid,
-  Search,
-  Filter,
-} from "lucide-react";
+import { Loader2, AlertCircle, ArrowUpRight, Sparkles, LayoutGrid } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -28,8 +19,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DataTable } from "@/components/shared/data-table";
-import { Input } from "@/components/ui/input";
-
 interface DashboardUIProps {
   stats: any[];
   recentTransactions: any[];

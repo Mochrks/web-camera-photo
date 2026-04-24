@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { FilterItem } from "@/types/components/filter";
+import { dummyFilters } from "./filter-constants";
 import toast from "react-hot-toast";
 import { DataTableColumn } from "@/components/shared/data-table";
 import { Edit2, Trash2, Filter as FilterIcon } from "lucide-react";
@@ -30,87 +31,6 @@ export const useFilter = () => {
     if (storedFilters && JSON.parse(storedFilters).length > 0) {
       setFilters(JSON.parse(storedFilters));
     } else {
-      // Initial dummy data
-      const dummyFilters: FilterItem[] = [
-        {
-          id: 1,
-          name: "Vibrant Summer",
-          adjustments: {
-            brightness: 65,
-            contrast: 60,
-            saturation: 75,
-            whites: 55,
-            blacks: 45,
-            sharpness: 60,
-            hue: 5,
-          },
-        },
-        {
-          id: 2,
-          name: "Classic Noir",
-          adjustments: {
-            brightness: 45,
-            contrast: 80,
-            saturation: 0,
-            whites: 40,
-            blacks: 30,
-            sharpness: 70,
-            hue: 0,
-          },
-        },
-        {
-          id: 3,
-          name: "Golden Hour",
-          adjustments: {
-            brightness: 55,
-            contrast: 55,
-            saturation: 65,
-            whites: 60,
-            blacks: 50,
-            sharpness: 40,
-            hue: 15,
-          },
-        },
-        {
-          id: 4,
-          name: "Moody Blues",
-          adjustments: {
-            brightness: 40,
-            contrast: 65,
-            saturation: 30,
-            whites: 35,
-            blacks: 20,
-            sharpness: 55,
-            hue: 180,
-          },
-        },
-        {
-          id: 5,
-          name: "Soft Pastel",
-          adjustments: {
-            brightness: 70,
-            contrast: 40,
-            saturation: 45,
-            whites: 80,
-            blacks: 60,
-            sharpness: 20,
-            hue: 0,
-          },
-        },
-        {
-          id: 6,
-          name: "Crisp Modern",
-          adjustments: {
-            brightness: 55,
-            contrast: 65,
-            saturation: 55,
-            whites: 65,
-            blacks: 55,
-            sharpness: 90,
-            hue: 0,
-          },
-        },
-      ];
       setFilters(dummyFilters);
     }
   }, []);

@@ -5,11 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Sun, Contrast, Palette, Square, Brush, CircleDot, Paintbrush, Plus } from "lucide-react";
-import { Toaster } from "react-hot-toast";
-import { FilterItem, AdjustmentDef } from "@/types/components/filter";
+import { Paintbrush, Plus } from "lucide-react";
+import { FilterItem } from "@/types/components/filter";
 import { Badge } from "@/components/ui/badge";
 import { DataTable, DataTableColumn } from "@/components/shared/data-table";
+import { filterAdjustments as adjustments } from "./filter-constants";
 
 interface FilterUIProps {
   currentPage: number;
@@ -28,16 +28,6 @@ interface FilterUIProps {
   handleAddFilter: () => void;
   handleDeleteFilter: (id: number, name: string) => void;
 }
-
-const adjustments: AdjustmentDef[] = [
-  { type: "brightness", icon: <Sun className="w-4 h-4" />, label: "Brightness" },
-  { type: "contrast", icon: <Contrast className="w-4 h-4" />, label: "Contrast" },
-  { type: "saturation", icon: <Palette className="w-4 h-4" />, label: "Saturation" },
-  { type: "whites", icon: <Square className="w-4 h-4 text-white" />, label: "Whites" },
-  { type: "blacks", icon: <Square className="w-4 h-4 text-black" />, label: "Blacks" },
-  { type: "sharpness", icon: <Brush className="w-4 h-4" />, label: "Sharpness" },
-  { type: "hue", icon: <CircleDot className="w-4 h-4" />, label: "Hue Rotation" },
-];
 
 export function FilterUI({
   currentPage,

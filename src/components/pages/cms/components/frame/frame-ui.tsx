@@ -82,34 +82,6 @@ export function FrameUI({
 }: Readonly<FrameUIProps>) {
   return (
     <div className="space-y-8 pb-10">
-      <AlertDialog open={!!frameToDelete} onOpenChange={() => setFrameToDelete(null)}>
-        <AlertDialogContent className="rounded-3xl border-none shadow-2xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
-              Delete this frame?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-neutral-500 dark:text-neutral-400">
-              This action cannot be undone. This will permanently delete the frame{" "}
-              <span className="font-bold text-neutral-900 dark:text-white mx-1">
-                &quot;{frameToDelete?.name}&quot;
-              </span>{" "}
-              and remove it from our servers.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel className="rounded-xl border-none bg-neutral-100 font-bold text-neutral-600 hover:bg-neutral-200 transition-colors">
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteFrame}
-              className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition-all active:scale-95"
-            >
-              Confirm Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
       <DataTable
         title="Admin Photo Frames"
         description="Manage administrative photo frames and designs for the photobooth."
@@ -229,7 +201,7 @@ export function FrameUI({
                           }}
                           {...fieldProps}
                         />
-                        <div className="h-40 border-2 border-dashed border-neutral-200 dark:border-neutral-800 rounded-2xl flex flex-col items-center justify-center gap-2 group-hover:border-indigo-500 group-hover:bg-indigo-50/30 transition-all duration-300 overflow-hidden">
+                        <div className="h-40 border-2 border-dashed border-neutral-200 dark:border-neutral-800 rounded-2xl flex flex-col items-center justify-center gap-2 group-hover:border-indigo-500 group-hover:bg-indigo-50/30 dark:group-hover:bg-indigo-900/30 transition-all duration-300 overflow-hidden">
                           {value ? (
                             <FilePreview file={value as File} />
                           ) : (
@@ -260,6 +232,34 @@ export function FrameUI({
           </Form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!frameToDelete} onOpenChange={() => setFrameToDelete(null)}>
+        <AlertDialogContent className="rounded-3xl border-none shadow-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
+              Delete this frame?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-neutral-500 dark:text-neutral-400">
+              This action cannot be undone. This will permanently delete the frame{" "}
+              <span className="font-bold text-neutral-900 dark:text-white mx-1">
+                &quot;{frameToDelete?.name}&quot;
+              </span>{" "}
+              and remove it from our servers.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel className="rounded-xl border-none bg-neutral-100 font-bold text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-colors">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteFrame}
+              className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition-all active:scale-95"
+            >
+              Confirm Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

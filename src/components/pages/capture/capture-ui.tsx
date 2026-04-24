@@ -145,10 +145,12 @@ export const CaptureUI = ({
               <div className="flex flex-col gap-6 w-full max-w-sm">
                 <div className="grid grid-cols-2 gap-3">
                   {capturedImages.map((img, idx) => (
-                    <div
+                    <button
                       key={idx}
+                      type="button"
                       onClick={() => handleRetakeSpecific(idx)}
-                      className="relative aspect-square rounded-2xl overflow-hidden border-2 border-white/5 hover:border-indigo-500 cursor-pointer group transition-all"
+                      aria-label={`Retake shot ${idx + 1}`}
+                      className="relative aspect-square rounded-2xl overflow-hidden border-2 border-white/5 hover:border-indigo-500 cursor-pointer group transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 p-0 bg-transparent"
                     >
                       <Image src={img} alt={`Shot ${idx + 1}`} fill className="object-cover" />
                       <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity">
@@ -160,7 +162,7 @@ export const CaptureUI = ({
                       <div className="absolute top-2 left-2 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-lg text-[8px] font-black text-white border border-white/10">
                         #{idx + 1}
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
 
