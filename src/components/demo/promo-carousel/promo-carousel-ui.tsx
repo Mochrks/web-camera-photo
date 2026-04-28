@@ -62,7 +62,7 @@ export const PromoCarouselUI = ({
             className="relative w-full h-full rounded-[3rem] overflow-hidden group shadow-2xl shadow-indigo-500/10"
           >
             <Image
-              src={promos[currentIndex].image}
+              src={promos[currentIndex].banner_url}
               alt={promos[currentIndex].name}
               layout="fill"
               objectFit="cover"
@@ -88,7 +88,7 @@ export const PromoCarouselUI = ({
                 </h3>
                 <div className="flex flex-wrap items-center gap-6">
                   <p className="text-indigo-400 text-3xl font-black italic">
-                    SAVE {promos[currentIndex].discount}%
+                    SAVE {promos[currentIndex].discount_value}%
                   </p>
                   <div className="h-2 w-2 rounded-full bg-neutral-600 hidden md:block" />
                   <p className="text-white/60 text-xl font-medium">
