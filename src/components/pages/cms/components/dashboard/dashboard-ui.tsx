@@ -198,45 +198,60 @@ export const DashboardUI = ({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recentTransactions.map((tx, idx) => (
-                  <motion.tr
-                    key={idx}
-                    variants={fadeInUp}
-                    initial="initial"
-                    animate="animate"
-                    transition={{ delay: idx * 0.05 }}
-                    className="border-neutral-50 dark:border-neutral-800 hover:bg-neutral-50/30 dark:hover:bg-neutral-800/20 transition-colors border-b last:border-0"
-                  >
-                    <TableCell className="pl-6 py-4">
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-neutral-900 dark:text-white">
-                          {tx.user}
-                        </span>
-                        <span className="text-xs text-neutral-400">{tx.date}</span>
+                {recentTransactions.length > 0 ? (
+                  recentTransactions.map((tx, idx) => (
+                    <motion.tr
+                      key={idx}
+                      variants={fadeInUp}
+                      initial="initial"
+                      animate="animate"
+                      transition={{ delay: idx * 0.05 }}
+                      className="border-neutral-50 dark:border-neutral-800 hover:bg-neutral-50/30 dark:hover:bg-neutral-800/20 transition-colors border-b last:border-0"
+                    >
+                      <TableCell className="pl-6 py-4">
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-neutral-900 dark:text-white">
+                            {tx.user}
+                          </span>
+                          <span className="text-xs text-neutral-400">{tx.date}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell text-sm text-neutral-600 dark:text-neutral-400">
+                        {tx.package}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="secondary"
+                          className={`font-semibold text-[10px] uppercase rounded-lg px-2 py-0.5 ${
+                            tx.status === "success"
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+                              : tx.status === "pending"
+                                ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+                                : "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400"
+                          }`}
+                        >
+                          {tx.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right pr-6 font-bold text-neutral-900 dark:text-white">
+                        {tx.amount}
+                      </TableCell>
+                    </motion.tr>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={4} className="h-40 text-center">
+                      <div className="flex flex-col items-center justify-center gap-2 text-neutral-400">
+                        <div className="w-12 h-12 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50 flex items-center justify-center">
+                          <ClockIcon className="w-6 h-6 opacity-20" />
+                        </div>
+                        <p className="text-sm font-bold uppercase tracking-widest opacity-50">
+                          No recent transactions
+                        </p>
                       </div>
                     </TableCell>
-                    <TableCell className="hidden md:table-cell text-sm text-neutral-600 dark:text-neutral-400">
-                      {tx.package}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant="secondary"
-                        className={`font-semibold text-[10px] uppercase rounded-lg px-2 py-0.5 ${
-                          tx.status === "success"
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
-                            : tx.status === "pending"
-                              ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
-                              : "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400"
-                        }`}
-                      >
-                        {tx.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right pr-6 font-bold text-neutral-900 dark:text-white">
-                      {tx.amount}
-                    </TableCell>
-                  </motion.tr>
-                ))}
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
             <div className="p-4 flex items-center justify-center border-t border-neutral-50 dark:border-neutral-800">
