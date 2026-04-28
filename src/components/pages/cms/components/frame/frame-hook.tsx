@@ -173,7 +173,10 @@ export const useFrame = () => {
     currentPage,
     setCurrentPage,
     itemsPerPage,
-    setItemsPerPage,
+    setItemsPerPage: (size: number) => {
+      setItemsPerPage(size);
+      setCurrentPage(1);
+    },
     totalPages,
     frameToDelete,
     setFrameToDelete,
