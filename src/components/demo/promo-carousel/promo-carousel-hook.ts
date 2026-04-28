@@ -1,23 +1,22 @@
 import { useState, useEffect } from "react";
 import { Promo } from "@/types/components/promo";
 import { PromoCarouselHookResult } from "@/types/components/promo-carousel";
+import { usePromos } from "@/hooks/use-query/use-promos";
 
 export const usePromoCarousel = (): PromoCarouselHookResult => {
-  const [promos, setPromos] = useState<Promo[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { data: promosData } = usePromos("", 1, 10);
+
+  const promos = promosData?.data || [];
 
   useEffect(() => {
-    const storedPromos = localStorage.getItem("promos");
-    if (storedPromos) {
-      try {
-        const parsedPromos: Promo[] = JSON.parse(storedPromos);
-        setPromos(parsedPromos);
-      } catch (error) {
-        console.error("Error parsing promos from localStorage", error);
-        setPromos([]);
-      }
+    if (promos.length > 0) {
+      const interval = setInterval(() => {
+        setCurrentIndex((prev) => (prev + 1) % promos.length);
+      }, 5000);
+      return () => clearInterval(interval);
     }
-  }, []);
+  }, [promos.length]);
 
   const nextSlide = () => {
     if (promos.length > 0) {

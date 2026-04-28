@@ -83,6 +83,46 @@ const endpoint: Record<string, any> = {
       url: "/dashboard/summary",
     },
   },
+  package: {
+    list: {
+      method: "post",
+      url: "/packages/list",
+    },
+    upsert: {
+      method: "post",
+      url: "/packages/upsert",
+    },
+    get: {
+      method: "get",
+      url: "/packages/:id",
+    },
+    delete: {
+      method: "delete",
+      url: "/packages/:id",
+    },
+  },
+  promo: {
+    list: {
+      method: "post",
+      url: "/promos/list",
+    },
+    upsert: {
+      method: "post",
+      url: "/promos/upsert",
+    },
+    get: {
+      method: "get",
+      url: "/promos/:id",
+    },
+    delete: {
+      method: "delete",
+      url: "/promos/:id",
+    },
+    banner: {
+      method: "get",
+      url: "/promos/banner/:filename",
+    },
+  },
 };
 
 export default endpoint;

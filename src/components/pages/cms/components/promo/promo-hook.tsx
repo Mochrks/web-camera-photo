@@ -1,184 +1,204 @@
-import { useState, useEffect } from "react";
-import { toast } from "sonner";
-import { Promo } from "@/types/components/promo";
-import { dummyPromos } from "./promo-constants";
+import { useState, useMemo } from "react";
+import { Promo, PromoFormValues } from "@/types/components/promo";
 import { DataTableColumn } from "@/components/shared/data-table";
 import { Ticket, Percent, Image as ImageIcon, Edit2, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { usePromos, useSavePromo, useDeletePromo } from "@/hooks/use-query/use-promos";
+
 export const usePromo = () => {
-  const [promos, setPromos] = useState<Promo[]>([]);
-  const [promoToDelete, setPromoToDelete] = useState<Promo | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [newPromo, setNewPromo] = useState<Omit<Promo, "id">>({
-    name: "",
+  const [promoToDelete, setPromoToDelete] = useState<Promo | null>(null);
+
+  const initialPromo: PromoFormValues = {
     code: "",
-    discount: 0,
-    image: "",
-  });
+    name: "",
+    description: "",
+    discount_type: "PERCENTAGE",
+    discount_value: 0,
+    max_usage: 100,
+    start_at: new Date().toISOString().slice(0, 16),
+    end_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16),
+    is_active: true,
+  };
 
-  useEffect(() => {
-    const storedPromos = localStorage.getItem("promos");
-    if (storedPromos && JSON.parse(storedPromos).length > 0) {
-      setPromos(JSON.parse(storedPromos));
-    } else {
-      setPromos(dummyPromos);
-    }
-  }, []);
+  const [newPromo, setNewPromo] = useState<PromoFormValues>(initialPromo);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
 
-  useEffect(() => {
-    localStorage.setItem("promos", JSON.stringify(promos));
-  }, [promos]);
+  const { data: promosData, isLoading } = usePromos(search, currentPage, itemsPerPage);
+  const savePromoMutation = useSavePromo();
+  const deletePromoMutation = useDeletePromo();
 
-  const filteredPromos = promos.filter(
-    (p) =>
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.code.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const indexOfLastItem = currentPage * itemsPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = filteredPromos.slice(indexOfFirstItem, indexOfLastItem);
-
-  const totalPages = Math.ceil(filteredPromos.length / itemsPerPage);
   const handleSearch = (value: string) => {
     setSearch(value);
     setCurrentPage(1);
   };
 
+  const handleOpenAddDialog = () => {
+    setNewPromo(initialPromo);
+    setPreviewImage(null);
+    setIsDialogOpen(true);
+  };
+
+  const handleEdit = (item: Promo) => {
+    const { banner_url, used_count, ...promoData } = item;
+    setNewPromo({
+      ...promoData,
+      description: item.description || "",
+      discount_value: Number(item.discount_value),
+      discount_type: item.discount_type.toUpperCase(),
+      start_at: item.start_at.slice(0, 16),
+      end_at: item.end_at.slice(0, 16),
+    });
+    setPreviewImage(item.banner_url || null);
+    setIsDialogOpen(true);
+  };
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const allowedTypes = ["image/jpeg", "image/png", "image/jpg"];
-      if (!allowedTypes.includes(file.type)) {
-        toast.error("Only JPEG, JPG, and PNG files are allowed", { position: "top-right" });
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        toast.error("File size should be less than 5MB", { position: "top-right" });
-        return;
-      }
+      setNewPromo((prev) => ({ ...prev, banner: file }));
       const reader = new FileReader();
       reader.onloadend = () => {
-        setNewPromo((prev) => ({ ...prev, image: reader.result as string }));
+        setPreviewImage(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleAddPromo = () => {
-    if (
-      !newPromo.name.trim() ||
-      !newPromo.code.trim() ||
-      newPromo.discount <= 0 ||
-      !newPromo.image
-    ) {
-      toast.error("Please fill all fields and upload an image", { position: "top-right" });
-      return;
+  const handleSavePromo = async () => {
+    const formData = new FormData();
+    if (newPromo.id && newPromo.id !== 0) {
+      formData.append("id", newPromo.id.toString());
+    }
+    formData.append("code", newPromo.code);
+    formData.append("name", newPromo.name);
+    formData.append("description", newPromo.description || "");
+    formData.append("discount_type", newPromo.discount_type);
+    formData.append("discount_value", newPromo.discount_value.toString());
+    formData.append("max_usage", newPromo.max_usage.toString());
+    formData.append("start_at", new Date(newPromo.start_at).toISOString());
+    formData.append("end_at", new Date(newPromo.end_at).toISOString());
+    formData.append("is_active", newPromo.is_active.toString());
+    if (newPromo.banner) {
+      formData.append("banner", newPromo.banner);
     }
 
-    const newPromoWithId = {
-      ...newPromo,
-      id: Date.now(),
-    };
-
-    setPromos([...promos, newPromoWithId]);
-    toast.success(`Promo "${newPromo.name}" added successfully`, { position: "top-right" });
-
-    setNewPromo({ name: "", code: "", discount: 0, image: "" });
+    await savePromoMutation.mutateAsync(formData);
     setIsDialogOpen(false);
   };
 
-  const handleDeletePromo = (id: number, name: string) => {
-    setPromos(promos.filter((p) => p.id !== id));
-    toast.success(`Promo "${name}" deleted successfully`, { position: "top-right" });
+  const handleDeleteConfirm = async () => {
+    if (promoToDelete) {
+      await deletePromoMutation.mutateAsync(promoToDelete.id);
+      setPromoToDelete(null);
+    }
   };
 
-  const columns: DataTableColumn<Promo>[] = [
-    {
-      header: "Campaign Name",
-      accessorKey: "name",
-      render: (item) => (
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center">
-            <Ticket className="w-5 h-5 text-indigo-600" />
-          </div>
-          <span className="font-bold text-neutral-900 dark:text-white">{item.name}</span>
-        </div>
-      ),
-    },
-    {
-      header: "Voucher Code",
-      accessorKey: "code",
-      render: (item) => (
-        <Badge
-          variant="secondary"
-          className="bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-mono font-bold tracking-wider rounded-lg border-neutral-200 dark:border-neutral-700"
-        >
-          {item.code}
-        </Badge>
-      ),
-    },
-    {
-      header: "Discount Rate",
-      accessorKey: "discount",
-      render: (item) => (
-        <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
-          <Percent className="w-4 h-4" />
-          {item.discount}% OFF
-        </div>
-      ),
-    },
-    {
-      header: "Banner",
-      accessorKey: "image",
-      hiddenOnMobile: true,
-      render: (item) =>
-        item.image ? (
-          <div className="relative w-16 h-10 rounded-lg overflow-hidden border border-neutral-100 dark:border-neutral-800">
-            <Image src={item.image} alt={item.name} fill className="object-cover" />
-          </div>
-        ) : (
-          <div className="w-16 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
-            <ImageIcon className="w-4 h-4 text-neutral-400" />
+  const columns: DataTableColumn<Promo>[] = useMemo(
+    () => [
+      {
+        header: "Campaign Name",
+        accessorKey: "name",
+        render: (item) => (
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 flex items-center justify-center">
+              <Ticket className="w-5 h-5 text-indigo-600" />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-bold text-neutral-900 dark:text-white">{item.name}</span>
+              <span className="text-[10px] text-neutral-400 font-medium uppercase">
+                Ends: {new Date(item.end_at).toLocaleDateString()}
+              </span>
+            </div>
           </div>
         ),
-    },
-    {
-      header: "Actions",
-      render: (item) => (
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            title="Edit Promo"
-            className="h-9 w-9 rounded-xl transition-all shadow-sm bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400"
+      },
+      {
+        header: "Voucher Code",
+        accessorKey: "code",
+        render: (item) => (
+          <Badge
+            variant="secondary"
+            className="bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-mono font-bold tracking-wider rounded-lg border-neutral-200 dark:border-neutral-700"
           >
-            <Edit2 className="w-4 h-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            title="Delete Promo"
-            onClick={() => setPromoToDelete(item)}
-            className="h-9 w-9 rounded-xl transition-all shadow-sm bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400"
-          >
-            <Trash2 className="w-4 h-4" />
-          </Button>
-        </div>
-      ),
-    },
-  ];
+            {item.code}
+          </Badge>
+        ),
+      },
+      {
+        header: "Discount Rate",
+        accessorKey: "discount_value",
+        render: (item) => (
+          <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold">
+            {item.discount_type.toUpperCase() === "PERCENTAGE" ? (
+              <Percent className="w-4 h-4" />
+            ) : (
+              <span className="text-xs">IDR</span>
+            )}
+            {item.discount_value} {item.discount_type.toUpperCase() === "PERCENTAGE" ? "" : "OFF"}
+          </div>
+        ),
+      },
+      {
+        header: "Banner",
+        accessorKey: "banner_url",
+        hiddenOnMobile: true,
+        render: (item) => {
+          return item.banner_url ? (
+            <div className="relative w-16 h-10 rounded-lg overflow-hidden border border-neutral-100 dark:border-neutral-800 bg-neutral-50">
+              <Image
+                src={item.banner_url}
+                alt={item.name}
+                fill
+                className="object-cover"
+                unoptimized
+              />
+            </div>
+          ) : (
+            <div className="w-16 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
+              <ImageIcon className="w-4 h-4 text-neutral-400" />
+            </div>
+          );
+        },
+      },
+      {
+        header: "Actions",
+        render: (item) => (
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              title="Edit Promo"
+              onClick={() => handleEdit(item)}
+              className="h-9 w-9 rounded-xl transition-all shadow-sm bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400 border-none"
+            >
+              <Edit2 className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              title="Delete Promo"
+              onClick={() => setPromoToDelete(item)}
+              className="h-9 w-9 rounded-xl transition-all shadow-sm bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400 border-none"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    []
+  );
 
   return {
-    promos,
     currentPage,
     setCurrentPage,
-    totalPages,
+    totalPages: promosData?.pagination?.total_pages || 1,
     itemsPerPage,
     setItemsPerPage: (size: number) => {
       setItemsPerPage(size);
@@ -190,13 +210,17 @@ export const usePromo = () => {
     setIsDialogOpen,
     newPromo,
     setNewPromo,
-    currentItems,
+    currentItems: promosData?.data || [],
     columns,
-    isLoading: false,
+    isLoading,
+    isSaving: savePromoMutation.isPending,
+    isDeleting: deletePromoMutation.isPending,
     handleImageUpload,
-    handleAddPromo,
-    handleDeletePromo,
+    handleSavePromo,
+    handleDeleteConfirm,
     promoToDelete,
     setPromoToDelete,
+    previewImage,
+    handleOpenAddDialog,
   };
 };

@@ -1,48 +1,31 @@
 import { useState, useMemo, useCallback } from "react";
 import { DataTableColumn } from "@/components/shared/data-table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Edit2, Power, ShieldAlert } from "lucide-react";
-
-export interface PricingPackage {
-  id: number;
-  name: string;
-  price: number;
-  accessLevel: "Premium" | "Pro" | "Ultra";
-  status: "Active" | "Inactive";
-}
-
-const DUMMY_DATA: PricingPackage[] = [
-  {
-    id: 1,
-    name: "Starter Premium",
-    price: 15000,
-    accessLevel: "Pro",
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Professional Standard",
-    price: 20000,
-    accessLevel: "Premium",
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Ultra Moments",
-    price: 35000,
-    accessLevel: "Ultra",
-    status: "Inactive",
-  },
-];
+import { Edit2, Trash2, Package } from "lucide-react";
+import { PricingPackage } from "@/types/components/package";
+import { usePackages, useSavePackage, useDeletePackage } from "@/hooks/use-query/use-packages";
 
 export const usePricing = () => {
-  const [data] = useState<PricingPackage[]>(DUMMY_DATA);
-  const [isLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [packageToDelete, setPackageToDelete] = useState<PricingPackage | null>(null);
+
+  const initialPackage: PricingPackage = {
+    id: 0,
+    code: "",
+    name: "",
+    description: "",
+    price: 0,
+    is_active: true,
+  };
+
+  const [newPackage, setNewPackage] = useState<PricingPackage>(initialPackage);
+
+  const { data: packagesData, isLoading } = usePackages(search, currentPage, itemsPerPage);
+  const savePackageMutation = useSavePackage();
+  const deletePackageMutation = useDeletePackage();
 
   const handleSearch = (value: string) => {
     setSearch(value);
@@ -50,14 +33,30 @@ export const usePricing = () => {
   };
 
   const handleOpenAddDialog = () => {
+    setNewPackage(initialPackage);
     setIsDialogOpen(true);
   };
 
-  const handleToggleStatus = useCallback((id: number, currentStatus: "Active" | "Inactive") => {
-    // Dummy logic for toggle status
-    const newStatus = currentStatus === "Active" ? "Inactive" : "Active";
-    console.log(`Toggle status for package ${id} to ${newStatus}`);
-  }, []);
+  const handleEdit = (item: PricingPackage) => {
+    setNewPackage(item);
+    setIsDialogOpen(true);
+  };
+
+  const handleDeleteClick = (item: PricingPackage) => {
+    setPackageToDelete(item);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (packageToDelete) {
+      await deletePackageMutation.mutateAsync(packageToDelete.id);
+      setPackageToDelete(null);
+    }
+  };
+
+  const handleSavePackage = async () => {
+    await savePackageMutation.mutateAsync(newPackage);
+    setIsDialogOpen(false);
+  };
 
   const formatRupiah = (price: number) => {
     return new Intl.NumberFormat("id-ID", {
@@ -79,46 +78,34 @@ export const usePricing = () => {
       {
         header: "Package Name",
         accessorKey: "name",
+        render: (item) => (
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600">
+              <Package className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="font-bold text-neutral-900 dark:text-white">{item.name}</p>
+              <p className="text-[10px] text-neutral-400 font-medium uppercase tracking-wider">
+                {item.code}
+              </p>
+            </div>
+          </div>
+        ),
       },
       {
         header: "Pricing (Harga)",
         accessorKey: "price",
-        render: (item) => <span className="font-medium">{formatRupiah(item.price)}</span>,
-      },
-      {
-        header: "Akses Package",
-        accessorKey: "accessLevel",
-        render: (item) => {
-          const variants = {
-            Pro: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-            Premium: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
-            Ultra: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-          };
-          return (
-            <Badge variant="outline" className={`border-none ${variants[item.accessLevel]}`}>
-              {item.accessLevel}
-            </Badge>
-          );
-        },
-      },
-      {
-        header: "Status",
-        accessorKey: "status",
         render: (item) => (
-          <div className="flex items-center gap-2">
-            <div
-              className={`w-1.5 h-1.5 rounded-full ${
-                item.status === "Active" ? "bg-emerald-500" : "bg-rose-500"
-              }`}
-            />
-            <span
-              className={`text-xs font-bold ${
-                item.status === "Active" ? "text-emerald-600" : "text-rose-600"
-              }`}
-            >
-              {item.status}
-            </span>
-          </div>
+          <span className="font-bold text-indigo-600">{formatRupiah(item.price)}</span>
+        ),
+      },
+      {
+        header: "Description",
+        accessorKey: "description",
+        render: (item) => (
+          <span className="text-xs text-neutral-500 max-w-[200px] truncate block">
+            {item.description || "-"}
+          </span>
         ),
       },
       {
@@ -130,59 +117,50 @@ export const usePricing = () => {
               variant="ghost"
               size="icon"
               title="Edit Package"
-              className="h-9 w-9 rounded-xl transition-all shadow-sm bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400"
+              onClick={() => handleEdit(item)}
+              className="h-9 w-9 rounded-xl transition-all shadow-sm bg-indigo-50 text-indigo-600 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-400 border-none"
             >
               <Edit2 className="w-4 h-4" />
             </Button>
             <Button
               variant="ghost"
               size="icon"
-              title={item.status === "Active" ? "Deactivate Package" : "Activate Package"}
-              onClick={() => handleToggleStatus(item.id, item.status)}
-              className={`h-9 w-9 rounded-xl transition-all shadow-sm ${
-                item.status === "Active"
-                  ? "bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400"
-                  : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400"
-              }`}
+              title="Delete Package"
+              onClick={() => handleDeleteClick(item)}
+              className="h-9 w-9 rounded-xl transition-all shadow-sm bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400 border-none"
             >
-              {item.status === "Active" ? (
-                <Power className="w-4 h-4" />
-              ) : (
-                <ShieldAlert className="w-4 h-4" />
-              )}
+              <Trash2 className="w-4 h-4" />
             </Button>
           </div>
         ),
       },
     ],
-    [currentPage, itemsPerPage, handleToggleStatus]
-  );
-
-  const filteredData = useMemo(() => {
-    return data.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()));
-  }, [data, search]);
-
-  const totalPages = Math.ceil(filteredData.length / itemsPerPage);
-  const currentItems = filteredData.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
+    [currentPage, itemsPerPage]
   );
 
   return {
     isLoading,
+    isSaving: savePackageMutation.isPending,
+    isDeleting: deletePackageMutation.isPending,
     isDialogOpen,
     setIsDialogOpen,
     currentPage,
     setCurrentPage,
     handleSearch,
-    currentItems,
+    currentItems: packagesData?.data || [],
     columns,
-    totalPages,
+    totalPages: packagesData?.meta?.totalPages || 1,
     itemsPerPage,
     setItemsPerPage: (size: number) => {
       setItemsPerPage(size);
       setCurrentPage(1);
     },
     handleOpenAddDialog,
+    newPackage,
+    setNewPackage,
+    handleSavePackage,
+    packageToDelete,
+    setPackageToDelete,
+    handleDeleteConfirm,
   };
 };
