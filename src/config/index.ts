@@ -8,7 +8,7 @@ import { CustomError } from "@/types/api";
  */
 
 export const getBaseUrl = (baseType?: string) => {
-  if (baseType && baseType in SERVICE_HOSTS) {
+  if (baseType && SERVICE_HOSTS[baseType as keyof typeof SERVICE_HOSTS]) {
     return SERVICE_HOSTS[baseType as keyof typeof SERVICE_HOSTS];
   }
 
