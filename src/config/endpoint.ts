@@ -77,6 +77,12 @@ const endpoint: Record<string, any> = {
       url: "/frames/delete/:id",
     },
   },
+  dashboard: {
+    summary: {
+      method: "get",
+      url: "/dashboard/summary",
+    },
+  },
 };
 
 export default endpoint;

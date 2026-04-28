@@ -1,15 +1,24 @@
 import React, { useState } from "react";
-import { TrendingUp, Clock, CheckCircle2 } from "lucide-react";
+import {
+  TrendingUp,
+  Clock,
+  CheckCircle2,
+  Sparkles,
+  LayoutGrid,
+  Camera,
+  Share2,
+} from "lucide-react";
 import { DataTableColumn } from "@/components/shared/data-table";
-import { stats, recentTransactions, allTransactions } from "./dashboard-constants";
+import { stats } from "./dashboard-constants";
+import { useDashboardSummary } from "@/hooks/use-query/use-dashboard";
 
 const getStatusStyles = (status: string) => {
-  switch (status) {
-    case "Success":
+  switch (status.toLowerCase()) {
+    case "success":
       return "bg-emerald-50 text-emerald-600";
-    case "Pending":
+    case "pending":
       return "bg-amber-50 text-amber-600";
-    case "Failed":
+    case "failed":
       return "bg-rose-50 text-rose-600";
     default:
       return "bg-neutral-50 text-neutral-600";
@@ -18,10 +27,52 @@ const getStatusStyles = (status: string) => {
 
 export const useDashboard = () => {
   const [isTransactionDialogOpen, setIsTransactionDialogOpen] = useState(false);
-  const [dateRange, setDateRange] = useState("Last 30 Days");
+  const [dateRange, setDateRange] = useState("This Month");
   const [searchTerm, setSearchTerm] = useState("");
   const [transactionPage, setTransactionPage] = useState(1);
   const [transactionLimit, setTransactionLimit] = useState(10);
+
+  const { data: response, isLoading, isError } = useDashboardSummary(dateRange);
+  const summaryData = response?.data;
+
+  const statsData = summaryData
+    ? [
+        {
+          label: "Total Filters",
+          value: summaryData.filters.totalFilters.toString(),
+          icon: Sparkles,
+          color: "text-indigo-600",
+          bg: "bg-indigo-50",
+          change: `+${summaryData.filters.newFiltersThisWeek} new this week`,
+        },
+        {
+          label: "Active Frames",
+          value: summaryData.frames.totalFrames.toString(),
+          icon: LayoutGrid,
+          color: "text-emerald-600",
+          bg: "bg-emerald-50",
+          change: `+${summaryData.frames.newFramesThisWeek} new this week`,
+        },
+        {
+          label: "Total Sessions",
+          value: summaryData.sessions.totalSessions.toLocaleString(),
+          icon: Camera,
+          color: "text-amber-600",
+          bg: "bg-amber-50",
+          change: `+${summaryData.sessions.increase}% increase`,
+        },
+        {
+          label: "User Shares",
+          value: summaryData.userShares.totalShares.toLocaleString(),
+          icon: Share2,
+          color: "text-rose-600",
+          bg: "bg-rose-50",
+          change: `${summaryData.userShares.vsLastMonth}% vs last month`,
+        },
+      ]
+    : stats;
+
+  const transactions = summaryData?.transaction || [];
 
   const transactionColumns: DataTableColumn<any>[] = [
     {
@@ -35,7 +86,7 @@ export const useDashboard = () => {
       render: (item) => (
         <div className="flex flex-col">
           <span className="font-bold text-neutral-900 dark:text-white">{item.user}</span>
-          <span className="text-[10px] text-neutral-400">{item.email}</span>
+          <span className="text-[10px] text-neutral-400">{item.email || "-"}</span>
         </div>
       ),
     },
@@ -47,7 +98,7 @@ export const useDashboard = () => {
     },
     {
       header: "Date",
-      render: (item) => <span className="text-xs text-neutral-500">{item.date}</span>,
+      render: (item) => <span className="text-xs text-neutral-500">{item.duration}</span>,
     },
     {
       header: "Amount",
@@ -70,15 +121,27 @@ export const useDashboard = () => {
   ];
 
   return {
-    stats,
-    recentTransactions,
-    allTransactions,
+    stats: statsData,
+    recentTransactions: transactions.slice(0, 5),
+    allTransactions: transactions,
+    quickAnalytics: summaryData?.quickAnalytics || {
+      conversionRate: "0%",
+      sessionDuration: "0 m",
+      bounceRate: "0%",
+    },
+    storage: summaryData?.storage || {
+      usedBytes: 0,
+      totalBytes: 0,
+      percentage: "0%",
+      formattedUsed: "0 B",
+      formattedTotal: "0 B",
+    },
     transactionColumns,
     TrendingUp,
     Clock,
     CheckCircle2,
-    isLoading: false,
-    isError: false,
+    isLoading,
+    isError,
     isTransactionDialogOpen,
     setIsTransactionDialogOpen,
     dateRange,
@@ -92,8 +155,8 @@ export const useDashboard = () => {
       setTransactionLimit(limit);
       setTransactionPage(1);
     },
-    totalTransactionPages: Math.ceil(allTransactions.length / transactionLimit),
-    paginatedTransactions: allTransactions.slice(
+    totalTransactionPages: Math.ceil(transactions.length / transactionLimit),
+    paginatedTransactions: transactions.slice(
       (transactionPage - 1) * transactionLimit,
       transactionPage * transactionLimit
     ),

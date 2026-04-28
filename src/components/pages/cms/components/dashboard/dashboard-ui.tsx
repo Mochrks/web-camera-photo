@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { Loader2, AlertCircle, ArrowUpRight, Sparkles, LayoutGrid } from "lucide-react";
+import { DashboardSkeleton } from "./dashboard-skeleton";
 import {
   Table,
   TableBody,
@@ -45,6 +46,16 @@ interface DashboardUIProps {
   setTransactionLimit: (limit: number) => void;
   totalTransactionPages: number;
   paginatedTransactions: any[];
+  quickAnalytics: {
+    conversionRate: string;
+    sessionDuration: string;
+    bounceRate: string;
+  };
+  storage: {
+    percentage: string;
+    formattedUsed: string;
+    formattedTotal: string;
+  };
 }
 
 export const DashboardUI = ({
@@ -67,14 +78,11 @@ export const DashboardUI = ({
   totalTransactionPages,
   paginatedTransactions,
   transactionColumns,
+  quickAnalytics,
+  storage,
 }: DashboardUIProps) => {
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-        <p className="text-neutral-500 font-medium animate-pulse">Loading dashboard data...</p>
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (isError) {
@@ -233,9 +241,9 @@ export const DashboardUI = ({
                       <Badge
                         variant="secondary"
                         className={`font-semibold text-[10px] uppercase rounded-lg px-2 py-0.5 ${
-                          tx.status === "Success"
+                          tx.status === "success"
                             ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
-                            : tx.status === "Pending"
+                            : tx.status === "pending"
                               ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
                               : "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400"
                         }`}
@@ -279,14 +287,14 @@ export const DashboardUI = ({
                     Conversion Rate
                   </p>
                   <p className="text-2xl font-black text-indigo-600">
-                    <AnimatedCounter value="68%" />
+                    <AnimatedCounter value={quickAnalytics.conversionRate} />
                   </p>
                 </div>
               </div>
               <div className="h-2 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
                 <motion.div
                   initial={{ width: 0 }}
-                  animate={{ width: "68%" }}
+                  animate={{ width: quickAnalytics.conversionRate }}
                   transition={{ duration: 1, ease: "easeOut" }}
                   className="h-full bg-indigo-600 rounded-full"
                 />
@@ -297,14 +305,13 @@ export const DashboardUI = ({
                     Session Duration
                   </p>
                   <p className="text-lg font-bold">
-                    <AnimatedCounter value="4.5" />
-                    <span className="text-xs ml-1">m</span>
+                    <AnimatedCounter value={quickAnalytics.sessionDuration} />
                   </p>
                 </div>
                 <div className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-800/50">
                   <p className="text-xs text-neutral-400 font-bold uppercase mb-1">Bounce Rate</p>
                   <p className="text-lg font-bold">
-                    <AnimatedCounter value="12.4%" />
+                    <AnimatedCounter value={quickAnalytics.bounceRate} />
                   </p>
                 </div>
               </div>
@@ -330,15 +337,19 @@ export const DashboardUI = ({
                 <div className="space-y-2">
                   <div className="flex justify-between text-[10px] font-bold uppercase tracking-widest text-white/60">
                     <span>Cloud Storage</span>
-                    <span>72% Used</span>
+                    <span>{storage.percentage} Used</span>
                   </div>
                   <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: "72%" }}
+                      animate={{ width: storage.percentage }}
                       transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
                       className="h-full bg-white rounded-full shadow-[0_0_8px_white]"
                     />
+                  </div>
+                  <div className="flex justify-between text-[10px] font-bold text-white/40 mt-1">
+                    <span>{storage.formattedUsed}</span>
+                    <span>{storage.formattedTotal}</span>
                   </div>
                 </div>
               </div>

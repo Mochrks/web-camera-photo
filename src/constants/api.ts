@@ -7,4 +7,5 @@ export const SERVICE_HOSTS = {
   users: process.env.NEXT_PUBLIC_USER_SERVICE_URL,
   filters: process.env.NEXT_PUBLIC_SESSION_SERVICE_URL,
   frames: process.env.NEXT_PUBLIC_SESSION_SERVICE_URL,
+  dashboard: process.env.NEXT_PUBLIC_DASHBOARD_SERVICE_URL,
 };
