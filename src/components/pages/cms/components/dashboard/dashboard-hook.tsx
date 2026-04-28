@@ -70,7 +70,7 @@ export const useDashboard = () => {
           change: `${summaryData.userShares.vsLastMonth}% vs last month`,
         },
       ]
-    : stats;
+    : stats.map((s) => ({ ...s, value: "0", change: "No data available" }));
 
   const transactions = summaryData?.transaction || [];
 
