@@ -85,25 +85,6 @@ export const DashboardUI = ({
     return <DashboardSkeleton />;
   }
 
-  if (isError) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] gap-4 p-8 bg-rose-50 dark:bg-rose-500/10 rounded-3xl border border-rose-100 dark:border-rose-500/20">
-        <AlertCircle className="w-12 h-12 text-rose-500" />
-        <div className="text-center">
-          <h3 className="text-lg font-bold text-rose-900 dark:text-rose-100">
-            Failed to load data
-          </h3>
-          <p className="text-rose-600/70 dark:text-rose-400/70 text-sm max-w-md mt-2">
-            Something went wrong while fetching your studio stats. Please try refreshing the page.
-          </p>
-        </div>
-        <Button className="bg-rose-600 hover:bg-rose-700 text-white rounded-xl mt-2 px-8">
-          Retry Again
-        </Button>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-8 pb-10">
       {/* Header Section */}
