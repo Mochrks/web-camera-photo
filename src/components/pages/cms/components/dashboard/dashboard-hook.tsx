@@ -88,7 +88,10 @@ export const useDashboard = () => {
     transactionPage,
     setTransactionPage,
     transactionLimit,
-    setTransactionLimit,
+    setTransactionLimit: (limit: number) => {
+      setTransactionLimit(limit);
+      setTransactionPage(1);
+    },
     totalTransactionPages: Math.ceil(allTransactions.length / transactionLimit),
     paginatedTransactions: allTransactions.slice(
       (transactionPage - 1) * transactionLimit,

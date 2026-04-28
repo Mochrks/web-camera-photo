@@ -6,6 +6,7 @@ import FilterComponent from "./components/filter";
 import UserComponent from "./components/user";
 import PromoComponent from "./components/promo";
 import FrameComponent from "./components/frame";
+import PricingComponent from "./components/pricing";
 import CMSLayout from "./cms-layout";
 import SettingsComponent from "./components/settings";
 
@@ -33,6 +34,7 @@ export const CmsUI = ({ activeSection: propActiveSection, isClient }: CmsUIProps
           transition={{ duration: 0.2 }}
         >
           {activeSection === "dashboard" && <DashboardComponent />}
+          {activeSection === "pricing" && <PricingComponent />}
           {activeSection === "filter" && <FilterComponent />}
           {activeSection === "frame" && <FrameComponent />}
           {activeSection === "users" && <UserComponent />}

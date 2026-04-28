@@ -150,7 +150,10 @@ export const useFilter = () => {
     setCurrentPage,
     totalPages,
     itemsPerPage,
-    setItemsPerPage,
+    setItemsPerPage: (size: number) => {
+      setItemsPerPage(size);
+      setCurrentPage(1);
+    },
     searchTerm,
     setSearchTerm: handleSearch,
     isDialogOpen,

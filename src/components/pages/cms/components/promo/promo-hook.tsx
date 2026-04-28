@@ -180,7 +180,10 @@ export const usePromo = () => {
     setCurrentPage,
     totalPages,
     itemsPerPage,
-    setItemsPerPage,
+    setItemsPerPage: (size: number) => {
+      setItemsPerPage(size);
+      setCurrentPage(1);
+    },
     search,
     handleSearch,
     isDialogOpen,
