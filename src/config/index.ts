@@ -113,6 +113,9 @@ apiClient.interceptors.response.use(
         }
       }
     } else if (error.request) {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("api-offline"));
+      }
       customError = {
         data: null,
         dataNonJson: null,

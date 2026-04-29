@@ -8,6 +8,7 @@ import StoreProvider from "@/store/StoreProvider";
 import QueryProvider from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { Toaster } from "sonner";
+import { OfflineIndicator } from "@/components/shared/offline-indicator";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <CameraProvider>{children}</CameraProvider>
               </AlertProvider>
               <Toaster position="top-center" richColors />
+              <OfflineIndicator />
             </ThemeProvider>
           </QueryProvider>
         </StoreProvider>
