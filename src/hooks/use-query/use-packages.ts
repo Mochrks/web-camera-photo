@@ -65,3 +65,23 @@ export const useDeletePackage = () => {
     },
   });
 };
+
+/**
+ * Hook for activating/inactivating a package
+ */
+export const useTogglePackageStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, is_active }: { id: number; is_active: boolean }) =>
+      is_active ? packageService.activate(id) : packageService.inactivate(id),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["packages"] });
+      const actionMessage = variables.is_active ? "activated" : "deactivated";
+      toast.success(`Package ${actionMessage} successfully`);
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to change package status");
+    },
+  });
+};

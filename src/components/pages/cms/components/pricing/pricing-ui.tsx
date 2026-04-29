@@ -5,20 +5,10 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PricingPackage } from "@/types/components/package";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 
 interface PricingUIProps {
   readonly isLoading: boolean;
   readonly isSaving: boolean;
-  readonly isDeleting: boolean;
   readonly isDialogOpen: boolean;
   readonly setIsDialogOpen: (open: boolean) => void;
   readonly currentPage: number;
@@ -33,15 +23,11 @@ interface PricingUIProps {
   readonly newPackage: PricingPackage;
   readonly setNewPackage: (pkg: PricingPackage) => void;
   readonly handleSavePackage: () => void;
-  readonly packageToDelete: PricingPackage | null;
-  readonly setPackageToDelete: (pkg: PricingPackage | null) => void;
-  readonly handleDeleteConfirm: () => void;
 }
 
 export function PricingUI({
   isLoading,
   isSaving,
-  isDeleting,
   isDialogOpen,
   setIsDialogOpen,
   currentPage,
@@ -56,9 +42,6 @@ export function PricingUI({
   newPackage,
   setNewPackage,
   handleSavePackage,
-  packageToDelete,
-  setPackageToDelete,
-  handleDeleteConfirm,
 }: PricingUIProps) {
   const renderSubmitButtonContent = () => {
     if (isSaving) {
@@ -188,45 +171,6 @@ export function PricingUI({
           </Button>
         </DialogContent>
       </Dialog>
-
-      <AlertDialog
-        open={!!packageToDelete}
-        onOpenChange={(open) => !open && !isDeleting && setPackageToDelete(null)}
-      >
-        <AlertDialogContent className="rounded-3xl border-none shadow-2xl dark:bg-neutral-900">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-bold text-neutral-900 dark:text-white">
-              Delete this package?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-neutral-500 dark:text-neutral-400">
-              This will permanently remove the &quot;{packageToDelete?.name}&quot; package from the
-              system. This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel
-              disabled={isDeleting}
-              className="rounded-xl border-none bg-neutral-100 font-bold text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-colors"
-            >
-              Cancel
-            </AlertDialogCancel>
-            <Button
-              onClick={handleDeleteConfirm}
-              disabled={isDeleting}
-              className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition-all active:scale-95 min-w-[120px] gap-2"
-            >
-              {isDeleting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                "Confirm Delete"
-              )}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

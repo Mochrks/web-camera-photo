@@ -42,6 +42,20 @@ export const paymentService = {
       });
       return response.data;
     },
+
+    activate: async (id: number): Promise<GenericResponse> => {
+      const response = await API("package.active", {
+        query: { id },
+      });
+      return response.data;
+    },
+
+    inactivate: async (id: number): Promise<GenericResponse> => {
+      const response = await API("package.inactive", {
+        query: { id },
+      });
+      return response.data;
+    },
   },
   promos: {
     list: async (payload: PromoListRequest): Promise<PromoListResponse> => {
@@ -67,6 +81,20 @@ export const paymentService = {
 
     delete: async (id: number): Promise<GenericResponse> => {
       const response = await API("promo.delete", {
+        query: { id },
+      });
+      return response.data;
+    },
+
+    activate: async (id: number): Promise<GenericResponse> => {
+      const response = await API("promo.active", {
+        query: { id },
+      });
+      return response.data;
+    },
+
+    inactivate: async (id: number): Promise<GenericResponse> => {
+      const response = await API("promo.inactive", {
         query: { id },
       });
       return response.data;

@@ -13,15 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import Image from "next/image";
 
 interface PromoUIProps {
@@ -40,12 +31,8 @@ interface PromoUIProps {
   readonly setItemsPerPage: (size: number) => void;
   readonly isLoading: boolean;
   readonly isSaving: boolean;
-  readonly isDeleting: boolean;
   readonly handleImageUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   readonly handleSavePromo: () => void;
-  readonly handleDeleteConfirm: () => void;
-  readonly promoToDelete: Promo | null;
-  readonly setPromoToDelete: (promo: Promo | null) => void;
   readonly previewImage: string | null;
   readonly handleOpenAddDialog: () => void;
 }
@@ -66,12 +53,8 @@ export function PromoUI({
   setItemsPerPage,
   isLoading,
   isSaving,
-  isDeleting,
   handleImageUpload,
   handleSavePromo,
-  handleDeleteConfirm,
-  promoToDelete,
-  setPromoToDelete,
   previewImage,
   handleOpenAddDialog,
 }: PromoUIProps) {
@@ -320,45 +303,6 @@ export function PromoUI({
           </Button>
         </DialogContent>
       </Dialog>
-
-      <AlertDialog
-        open={!!promoToDelete}
-        onOpenChange={(open) => !open && !isDeleting && setPromoToDelete(null)}
-      >
-        <AlertDialogContent className="rounded-3xl border-none shadow-2xl dark:bg-neutral-900">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-bold dark:text-white">
-              End campaign?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-neutral-500 dark:text-neutral-400">
-              This will deactivate the &quot;{promoToDelete?.name}&quot; code immediately. This
-              action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel
-              disabled={isDeleting}
-              className="rounded-xl border-none bg-neutral-100 font-bold text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-colors"
-            >
-              Cancel
-            </AlertDialogCancel>
-            <Button
-              onClick={handleDeleteConfirm}
-              disabled={isDeleting}
-              className="rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold transition-all active:scale-95 min-w-[120px] gap-2"
-            >
-              {isDeleting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Deleting...
-                </>
-              ) : (
-                "Confirm Delete"
-              )}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

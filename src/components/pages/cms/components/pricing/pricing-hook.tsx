@@ -1,16 +1,19 @@
 import { useState, useMemo, useCallback } from "react";
 import { DataTableColumn } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
-import { Edit2, Trash2, Package } from "lucide-react";
+import { Edit2, Power, Package } from "lucide-react";
 import { PricingPackage } from "@/types/components/package";
-import { usePackages, useSavePackage, useDeletePackage } from "@/hooks/use-query/use-packages";
+import {
+  usePackages,
+  useSavePackage,
+  useTogglePackageStatus,
+} from "@/hooks/use-query/use-packages";
 
 export const usePricing = () => {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [packageToDelete, setPackageToDelete] = useState<PricingPackage | null>(null);
 
   const initialPackage: PricingPackage = {
     id: 0,
@@ -25,7 +28,7 @@ export const usePricing = () => {
 
   const { data: packagesData, isLoading } = usePackages(search, currentPage, itemsPerPage);
   const savePackageMutation = useSavePackage();
-  const deletePackageMutation = useDeletePackage();
+  const toggleStatusMutation = useTogglePackageStatus();
 
   const handleSearch = (value: string) => {
     setSearch(value);
@@ -42,15 +45,8 @@ export const usePricing = () => {
     setIsDialogOpen(true);
   };
 
-  const handleDeleteClick = (item: PricingPackage) => {
-    setPackageToDelete(item);
-  };
-
-  const handleDeleteConfirm = async () => {
-    if (packageToDelete) {
-      await deletePackageMutation.mutateAsync(packageToDelete.id);
-      setPackageToDelete(null);
-    }
+  const handleToggleStatus = async (item: PricingPackage) => {
+    await toggleStatusMutation.mutateAsync({ id: item.id, is_active: !item.is_active });
   };
 
   const handleSavePackage = async () => {
@@ -109,6 +105,21 @@ export const usePricing = () => {
         ),
       },
       {
+        header: "Status",
+        accessorKey: "is_active",
+        render: (item) => (
+          <span
+            className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+              item.is_active
+                ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"
+                : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
+            }`}
+          >
+            {item.is_active ? "Active" : "Inactive"}
+          </span>
+        ),
+      },
+      {
         header: "Actions",
         accessorKey: "id",
         render: (item) => (
@@ -125,11 +136,15 @@ export const usePricing = () => {
             <Button
               variant="ghost"
               size="icon"
-              title="Delete Package"
-              onClick={() => handleDeleteClick(item)}
-              className="h-9 w-9 rounded-xl transition-all shadow-sm bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400 border-none"
+              title={item.is_active ? "Deactivate Package" : "Activate Package"}
+              onClick={() => handleToggleStatus(item)}
+              className={`h-9 w-9 rounded-xl transition-all shadow-sm border-none ${
+                item.is_active
+                  ? "bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400"
+                  : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400"
+              }`}
             >
-              <Trash2 className="w-4 h-4" />
+              <Power className="w-4 h-4" />
             </Button>
           </div>
         ),
@@ -141,7 +156,7 @@ export const usePricing = () => {
   return {
     isLoading,
     isSaving: savePackageMutation.isPending,
-    isDeleting: deletePackageMutation.isPending,
+    isToggling: toggleStatusMutation.isPending,
     isDialogOpen,
     setIsDialogOpen,
     currentPage,
@@ -159,8 +174,5 @@ export const usePricing = () => {
     newPackage,
     setNewPackage,
     handleSavePackage,
-    packageToDelete,
-    setPackageToDelete,
-    handleDeleteConfirm,
   };
 };

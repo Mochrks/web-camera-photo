@@ -1,18 +1,17 @@
 import { useState, useMemo } from "react";
 import { Promo, PromoFormValues } from "@/types/components/promo";
 import { DataTableColumn } from "@/components/shared/data-table";
-import { Ticket, Percent, Image as ImageIcon, Edit2, Trash2 } from "lucide-react";
+import { Ticket, Percent, Image as ImageIcon, Edit2, Power } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { usePromos, useSavePromo, useDeletePromo } from "@/hooks/use-query/use-promos";
+import { usePromos, useSavePromo, useTogglePromoStatus } from "@/hooks/use-query/use-promos";
 
 export const usePromo = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
   const [search, setSearch] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [promoToDelete, setPromoToDelete] = useState<Promo | null>(null);
 
   const initialPromo: PromoFormValues = {
     code: "",
@@ -31,7 +30,7 @@ export const usePromo = () => {
 
   const { data: promosData, isLoading } = usePromos(search, currentPage, itemsPerPage);
   const savePromoMutation = useSavePromo();
-  const deletePromoMutation = useDeletePromo();
+  const toggleStatusMutation = useTogglePromoStatus();
 
   const handleSearch = (value: string) => {
     setSearch(value);
@@ -92,11 +91,8 @@ export const usePromo = () => {
     setIsDialogOpen(false);
   };
 
-  const handleDeleteConfirm = async () => {
-    if (promoToDelete) {
-      await deletePromoMutation.mutateAsync(promoToDelete.id);
-      setPromoToDelete(null);
-    }
+  const handleToggleStatus = async (item: Promo) => {
+    await toggleStatusMutation.mutateAsync({ id: item.id, is_active: !item.is_active });
   };
 
   const columns: DataTableColumn<Promo>[] = useMemo(
@@ -167,6 +163,21 @@ export const usePromo = () => {
         },
       },
       {
+        header: "Status",
+        accessorKey: "is_active",
+        render: (item) => (
+          <span
+            className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+              item.is_active
+                ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"
+                : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
+            }`}
+          >
+            {item.is_active ? "Active" : "Inactive"}
+          </span>
+        ),
+      },
+      {
         header: "Actions",
         render: (item) => (
           <div className="flex items-center justify-end gap-2">
@@ -182,11 +193,15 @@ export const usePromo = () => {
             <Button
               variant="ghost"
               size="icon"
-              title="Delete Promo"
-              onClick={() => setPromoToDelete(item)}
-              className="h-9 w-9 rounded-xl transition-all shadow-sm bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400 border-none"
+              title={item.is_active ? "Deactivate Promo" : "Activate Promo"}
+              onClick={() => handleToggleStatus(item)}
+              className={`h-9 w-9 rounded-xl transition-all shadow-sm border-none ${
+                item.is_active
+                  ? "bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400"
+                  : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400"
+              }`}
             >
-              <Trash2 className="w-4 h-4" />
+              <Power className="w-4 h-4" />
             </Button>
           </div>
         ),
@@ -214,12 +229,9 @@ export const usePromo = () => {
     columns,
     isLoading,
     isSaving: savePromoMutation.isPending,
-    isDeleting: deletePromoMutation.isPending,
+    isToggling: toggleStatusMutation.isPending,
     handleImageUpload,
     handleSavePromo,
-    handleDeleteConfirm,
-    promoToDelete,
-    setPromoToDelete,
     previewImage,
     handleOpenAddDialog,
   };

@@ -65,3 +65,23 @@ export const useDeletePromo = () => {
     },
   });
 };
+
+/**
+ * Hook for activating/inactivating a promo
+ */
+export const useTogglePromoStatus = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, is_active }: { id: number; is_active: boolean }) =>
+      is_active ? promoService.activate(id) : promoService.inactivate(id),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["promos"] });
+      const actionMessage = variables.is_active ? "activated" : "deactivated";
+      toast.success(`Promotion ${actionMessage} successfully`);
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Failed to change promotion status");
+    },
+  });
+};

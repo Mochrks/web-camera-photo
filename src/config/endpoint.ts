@@ -100,6 +100,14 @@ const endpoint: Record<string, any> = {
       method: "delete",
       url: "/packages/:id",
     },
+    active: {
+      method: "put",
+      url: "/packages/active/:id",
+    },
+    inactive: {
+      method: "put",
+      url: "/packages/inactive/:id",
+    },
   },
   promo: {
     list: {
@@ -121,6 +129,14 @@ const endpoint: Record<string, any> = {
     banner: {
       method: "get",
       url: "/promos/banner/:filename",
+    },
+    active: {
+      method: "put",
+      url: "/promos/active/:id",
+    },
+    inactive: {
+      method: "put",
+      url: "/promos/inactive/:id",
     },
   },
 };
