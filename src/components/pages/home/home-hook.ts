@@ -4,7 +4,7 @@ export const useHome = () => {
   const router = useRouter();
 
   const handleStart = () => {
-    router.push("/capture");
+    router.push("/package");
   };
 
   return {

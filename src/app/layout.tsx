@@ -4,6 +4,7 @@ import "@/styles/globals.css";
 import React from "react";
 import { CameraProvider } from "@/components/camera/camera-provider/index";
 import { AlertProvider } from "@/context/alert/AlertContext";
+import { SessionProvider } from "@/context/session/SessionContext";
 import StoreProvider from "@/store/StoreProvider";
 import QueryProvider from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
@@ -58,7 +59,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <QueryProvider>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
               <AlertProvider>
-                <CameraProvider>{children}</CameraProvider>
+                <SessionProvider>
+                  <CameraProvider>{children}</CameraProvider>
+                </SessionProvider>
               </AlertProvider>
               <Toaster position="top-center" richColors />
               <OfflineIndicator />
