@@ -17,13 +17,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+} from "@/components/ui/alert-dialog";
 import { useCMS } from "./cms-hook";
 
 import { getInitials, getDisplayName, getDisplayRole } from "@/helpers/user";
 
 export default function CMSLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { user, isClient, isMobileMenuOpen, setIsMobileMenuOpen, navItems, handleLogout } =
-    useCMS();
+  const {
+    user,
+    isClient,
+    isMobileMenuOpen,
+    setIsMobileMenuOpen,
+    navItems,
+    handleLogout,
+    showIdleModal,
+    idleCountdown,
+    handleStayLoggedIn,
+  } = useCMS();
 
   const pathname = usePathname();
   const router = useRouter();
@@ -325,6 +342,36 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
+
+      {/* Idle Timeout Modal */}
+      <AlertDialog open={showIdleModal}>
+        <AlertDialogContent className="rounded-3xl border-none shadow-2xl dark:bg-neutral-900">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl font-bold dark:text-white">
+              Session Expiring
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-neutral-500 dark:text-neutral-400">
+              You have been inactive for 10 minutes. Your session will automatically log out in{" "}
+              <span className="font-bold text-rose-500">{idleCountdown}</span> seconds if there is
+              no activity.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <Button
+              onClick={handleLogout}
+              className="rounded-xl border-none bg-neutral-100 font-bold text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-colors"
+            >
+              Logout
+            </Button>
+            <Button
+              onClick={handleStayLoggedIn}
+              className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition-all active:scale-95"
+            >
+              Stay Logged In
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

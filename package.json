@@ -62,6 +62,7 @@
     "react-dom": "^18",
     "react-hook-form": "^7.53.2",
     "react-hot-toast": "^2.4.1",
+    "react-idle-timer": "^5.7.3",
     "react-qr-code": "^2.0.15",
     "react-redux": "^9.2.0",
     "react-resizable-panels": "^2.1.7",

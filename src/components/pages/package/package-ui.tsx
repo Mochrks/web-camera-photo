@@ -1,0 +1,188 @@
+"use client";
+
+import { motion, AnimatePresence } from "framer-motion";
+import { Package, CreditCard, User, ChevronRight, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import Link from "next/link";
+import { DUMMY_PACKAGES } from "./package-hook";
+
+interface PackageUIProps {
+  step: "SELECT_PACKAGE" | "PAYMENT";
+  setStep: (step: "SELECT_PACKAGE" | "PAYMENT") => void;
+  selectedPkg: (typeof DUMMY_PACKAGES)[0] | null;
+  customerName: string;
+  setCustomerName: (name: string) => void;
+  isProcessing: boolean;
+  formatPrice: (price: number) => string;
+  handleSelectPackage: (pkg: (typeof DUMMY_PACKAGES)[0]) => void;
+  handlePayment: () => void;
+}
+
+export const PackageUI = ({
+  step,
+  setStep,
+  selectedPkg,
+  customerName,
+  setCustomerName,
+  isProcessing,
+  formatPrice,
+  handleSelectPackage,
+  handlePayment,
+}: PackageUIProps) => {
+  return (
+    <div className="min-h-screen bg-black text-white selection:bg-indigo-500/30 overflow-hidden relative flex flex-col items-center justify-center p-6">
+      {/* Background grain */}
+      <div className="absolute inset-0 z-0 pointer-events-none opacity-[0.03] bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
+      <div className="absolute inset-0 bg-dots opacity-20 z-0 pointer-events-none" />
+
+      {/* Header */}
+      <div className="absolute top-8 left-8 z-50">
+        <Button
+          asChild
+          variant="ghost"
+          className="text-white hover:bg-white/10 hover:text-white rounded-full"
+        >
+          <Link href="/">
+            <ArrowLeft className="w-5 h-5 mr-2" /> Back
+          </Link>
+        </Button>
+      </div>
+
+      <AnimatePresence mode="wait">
+        {step === "SELECT_PACKAGE" && (
+          <motion.div
+            key="step1"
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -50 }}
+            className="w-full max-w-6xl z-10 flex flex-col items-center"
+          >
+            <div className="text-center mb-16">
+              <h1 className="text-4xl md:text-6xl font-black italic uppercase tracking-tighter mb-4">
+                CHOOSE <span className="text-indigo-500">EXPERIENCE</span>
+              </h1>
+              <p className="text-white/50 text-lg max-w-lg mx-auto">
+                Select a package that perfectly fits your event duration and needs.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
+              {DUMMY_PACKAGES.map((pkg) => (
+                <div
+                  key={pkg.id}
+                  onClick={() => handleSelectPackage(pkg)}
+                  className={`relative cursor-pointer group rounded-3xl p-8 border backdrop-blur-md transition-all duration-300 ${
+                    pkg.popular
+                      ? "bg-indigo-600/10 border-indigo-500 shadow-[0_0_50px_rgba(99,102,241,0.2)]"
+                      : "bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10"
+                  }`}
+                >
+                  {pkg.popular && (
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-500 text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full">
+                      Most Popular
+                    </div>
+                  )}
+
+                  <Package
+                    className={`w-10 h-10 mb-6 ${pkg.popular ? "text-indigo-400" : "text-white/70"}`}
+                  />
+                  <h3 className="text-2xl font-black mb-2">{pkg.name}</h3>
+                  <p className="text-sm text-white/50 mb-8 h-10">{pkg.description}</p>
+
+                  <div className="flex items-end gap-2 mb-8">
+                    <span className="text-3xl font-black">{formatPrice(pkg.price)}</span>
+                  </div>
+
+                  <div className="inline-flex w-full items-center justify-between text-sm font-bold uppercase tracking-widest border-t border-white/10 pt-6">
+                    <span className="text-white/60">Duration</span>
+                    <span className={pkg.popular ? "text-indigo-400" : "text-white"}>
+                      {pkg.duration}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
+        {step === "PAYMENT" && selectedPkg && (
+          <motion.div
+            key="step2"
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 50 }}
+            className="w-full max-w-md z-10"
+          >
+            <div className="bg-white/5 border border-white/10 backdrop-blur-xl p-8 rounded-[2rem] shadow-2xl">
+              <button
+                onClick={() => setStep("SELECT_PACKAGE")}
+                className="text-white/50 hover:text-white flex items-center gap-2 text-sm font-bold uppercase tracking-widest mb-8 transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" /> Change Package
+              </button>
+
+              <h2 className="text-3xl font-black italic uppercase tracking-tighter mb-2">
+                Checkout
+              </h2>
+              <p className="text-white/50 text-sm mb-8">
+                Complete your details to start the photobooth session.
+              </p>
+
+              <div className="bg-black/50 rounded-2xl p-6 mb-8 border border-white/5">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-white/60 font-medium">Selected Package</span>
+                  <span className="font-bold text-indigo-400">{selectedPkg.name}</span>
+                </div>
+                <div className="flex justify-between items-center mb-4">
+                  <span className="text-white/60 font-medium">Duration</span>
+                  <span className="font-bold">{selectedPkg.duration}</span>
+                </div>
+                <div className="h-px w-full bg-white/10 mb-4" />
+                <div className="flex justify-between items-center">
+                  <span className="text-white/60 font-medium">Total Amount</span>
+                  <span className="text-2xl font-black text-emerald-400">
+                    {formatPrice(selectedPkg.price)}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 ml-1">
+                    Customer Name
+                  </label>
+                  <div className="relative">
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
+                    <Input
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      placeholder="Enter your name"
+                      className="h-14 pl-12 bg-white/5 border-white/10 text-white rounded-xl focus-visible:ring-indigo-500/50 focus-visible:border-indigo-500 placeholder:text-white/20"
+                    />
+                  </div>
+                </div>
+
+                <Button
+                  onClick={handlePayment}
+                  disabled={!customerName || isProcessing}
+                  className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-lg uppercase tracking-wider rounded-xl shadow-[0_0_30px_rgba(79,70,229,0.3)] transition-all active:scale-95 group"
+                >
+                  {isProcessing ? (
+                    <span className="animate-pulse">Processing...</span>
+                  ) : (
+                    <>
+                      <CreditCard className="w-5 h-5 mr-3" />
+                      PAY & START
+                      <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};

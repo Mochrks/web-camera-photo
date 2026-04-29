@@ -1,32 +1,26 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { ConfettiRef } from "@/components/ui/confetti";
+import { useSession } from "@/context/session/SessionContext";
+import { useRouter } from "next/navigation";
 
 export const useCapture = () => {
+  const { timeLeft, isActive } = useSession();
   const [selectedLayout, setSelectedLayout] = useState<number | null>(null);
   const [requiredPhotos, setRequiredPhotos] = useState(3);
   const [showCamera, setShowCamera] = useState(false);
   const [capturedImages, setCapturedImages] = useState<string[]>([]);
   const [finalImage, setFinalImage] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(600); // 10 minutes in seconds
-  const [isTimerActive, setIsTimerActive] = useState(true); // Start immediately
   const [isFinished, setIsFinished] = useState(false);
   const [retakeIndex, setRetakeIndex] = useState<number | null>(null);
   const confettiRef = useRef<ConfettiRef>(null);
+  const router = useRouter();
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-    if (isTimerActive && timeLeft > 0 && !finalImage) {
-      interval = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (timeLeft === 0) {
-      setIsTimerActive(false);
+    if (!isActive) {
+      router.push("/package");
     }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isTimerActive, timeLeft, finalImage]);
+  }, [isActive, router]);
 
   const handleLayoutSelect = useCallback((layoutId: number, count: number) => {
     setSelectedLayout(layoutId);
@@ -36,7 +30,6 @@ export const useCapture = () => {
 
   const handleLaunchStudio = useCallback(() => {
     setShowCamera(true);
-    setIsTimerActive(true);
   }, []);
 
   const handleCapturedImages = useCallback(
@@ -64,8 +57,6 @@ export const useCapture = () => {
     setSelectedLayout(null);
     setCapturedImages([]);
     setFinalImage(null);
-    setTimeLeft(600);
-    setIsTimerActive(true);
     setShowCamera(false);
     setRetakeIndex(null);
     setIsFinished(false);
@@ -177,7 +168,7 @@ export const useCapture = () => {
     handleDownloadGif,
     handleLaunchStudio,
     timeLeft,
-    isTimerActive,
+    isTimerActive: isActive,
     isFinished,
     retakeIndex,
   };
