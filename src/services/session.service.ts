@@ -9,6 +9,9 @@ import {
   PackageListResponse,
   CreateSessionRequest,
   CreateSessionResponse,
+  SessionListRequest,
+  SessionListResponse,
+  LatestPhotosResponse,
 } from "@/types/services/session";
 
 /**
@@ -79,6 +82,16 @@ export const sessionService = {
         query: { id },
         data: formData,
       });
+      return response.data;
+    },
+    list: async (payload: SessionListRequest): Promise<SessionListResponse> => {
+      const response = await API("session_photo.list", {
+        data: payload,
+      });
+      return response.data;
+    },
+    latestPhotos: async (): Promise<LatestPhotosResponse> => {
+      const response = await API("session_photo.latestPhotos");
       return response.data;
     },
   },

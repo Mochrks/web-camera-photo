@@ -99,8 +99,8 @@ export const CaptureUI = ({
     <div className="flex min-h-screen flex-col items-center justify-center bg-black overflow-hidden relative">
       <div className="absolute inset-0 bg-dots opacity-10 pointer-events-none" />
 
-      {/* Session Timer */}
-      {isTimerActive && !finalImage && (
+      {/* Session Timer - Show everywhere except when camera is active */}
+      {isTimerActive && !showCamera && (
         <div className="fixed bottom-8 right-8 z-[150] flex items-center gap-3 bg-black/40 backdrop-blur-xl border border-white/10 px-6 py-3 rounded-2xl shadow-2xl">
           <Timer className={`w-5 h-5 ${timerColor}`} />
           <span className={`font-mono text-2xl font-black tracking-tighter ${timerColor}`}>

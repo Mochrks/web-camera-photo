@@ -31,7 +31,7 @@ export const useCMS = () => {
       const diffInHours = Math.floor(diffInMins / 60);
       if (diffInHours < 24) return `${diffInHours} hours ago`;
       return past.toLocaleDateString();
-    } catch (e) {
+    } catch {
       return "Recently";
     }
   };
@@ -40,7 +40,7 @@ export const useCMS = () => {
     if (!socket) return;
 
     const mapActivity = (data: any, isNew: boolean = false) => {
-      const isPaid = data?.payment === "PAID" || data?.payment === "SUCCESS";
+      const isPaid = data?.payment === "SUCCESS" || data?.payment === "PAID";
       return {
         id: data?.id || data?.sessionCode || Date.now() + Math.random(),
         title: isPaid ? "Payment Successful" : "Transaction Failed",
