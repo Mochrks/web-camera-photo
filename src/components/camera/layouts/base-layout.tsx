@@ -13,9 +13,11 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
   draw,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const lastImagesRef = useRef<string>("");
 
   useEffect(() => {
-    if (canvasRef.current && images.length > 0) {
+    const imagesKey = JSON.stringify(images);
+    if (canvasRef.current && images.length > 0 && lastImagesRef.current !== imagesKey) {
       const canvas = canvasRef.current;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
@@ -25,11 +27,13 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
 
       const render = async () => {
         await draw(ctx, canvas);
-        onSave(canvas.toDataURL("image/jpeg", 0.95));
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+        onSave(dataUrl);
+        lastImagesRef.current = imagesKey;
       };
       render();
     }
-  }, [images, onSave, backgroundColor, width, height, draw]);
+  }, [images, onSave, width, height, draw]);
 
   return (
     <canvas

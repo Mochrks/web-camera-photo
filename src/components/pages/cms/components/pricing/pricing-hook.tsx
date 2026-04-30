@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo } from "react";
 import { DataTableColumn } from "@/components/shared/data-table";
 import { Button } from "@/components/ui/button";
 import { Edit2, Power, Package } from "lucide-react";
@@ -150,6 +150,7 @@ export const usePricing = () => {
         ),
       },
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [currentPage, itemsPerPage]
   );
 

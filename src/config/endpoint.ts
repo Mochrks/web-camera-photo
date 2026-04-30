@@ -148,6 +148,10 @@ const endpoint: Record<string, any> = {
       method: "post",
       url: "/sessions/create",
     },
+    uploadPhotos: {
+      method: "post",
+      url: "/sessions/:id/upload-photos",
+    },
   },
 };
 

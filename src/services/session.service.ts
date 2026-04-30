@@ -74,6 +74,13 @@ export const sessionService = {
       });
       return response.data;
     },
+    uploadPhotos: async (id: string, formData: FormData): Promise<GenericResponse> => {
+      const response = await API("session_photo.uploadPhotos", {
+        query: { id },
+        data: formData,
+      });
+      return response.data;
+    },
   },
 };
 
