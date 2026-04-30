@@ -68,6 +68,7 @@
     "react-resizable-panels": "^2.1.7",
     "react-toastify": "^10.0.6",
     "simplex-noise": "^4.0.3",
+    "socket.io-client": "^4.8.3",
     "sonner": "^1.7.0",
     "tailwind-merge": "^2.5.5",
     "tailwindcss-animate": "^1.0.7",

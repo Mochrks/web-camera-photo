@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useCallback, useMemo } from "react";
 import { defaultErrorMessages } from "@/types/components/camera";
 
 export const useCameraProviderLogic = () => {
@@ -13,7 +13,42 @@ export const useCameraProviderLogic = () => {
   const [permissionDenied, setPermissionDenied] = useState<boolean>(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
 
-  const initCameraStream = async () => {
+  const stopStream = useCallback(() => {
+    if (stream) {
+      stream.getTracks().forEach((track) => track.stop());
+      setStream(null);
+      if (playerRef.current) {
+        playerRef.current.srcObject = null;
+      }
+    }
+  }, [stream]);
+
+  const handleError = useCallback((error: Error) => {
+    console.error(error);
+    if (error.name === "PermissionDeniedError" || error.name === "NotAllowedError") {
+      setPermissionDenied(true);
+    } else {
+      setNotSupported(true);
+    }
+  }, []);
+
+  const handleSuccess = useCallback(
+    (stream: MediaStream) => {
+      navigator.mediaDevices.enumerateDevices().then((mediaDevice) => {
+        const devices = mediaDevice.filter((i) => i.kind === "videoinput");
+        setNumberOfCameras(devices.length);
+        setDevices(devices);
+        if (!activeDeviceId) {
+          setActiveDeviceId(devices[0]?.deviceId);
+        }
+      });
+
+      return stream;
+    },
+    [activeDeviceId]
+  );
+
+  const initCameraStream = useCallback(async () => {
     stopStream();
     if (!navigator.mediaDevices?.getUserMedia) {
       console.error("Camera API not available");
@@ -39,31 +74,9 @@ export const useCameraProviderLogic = () => {
     } catch (error: any) {
       handleError(error);
     }
-  };
+  }, [activeDeviceId, stopStream, handleSuccess, handleError]);
 
-  const handleError = (error: Error) => {
-    console.error(error);
-    if (error.name === "PermissionDeniedError" || error.name === "NotAllowedError") {
-      setPermissionDenied(true);
-    } else {
-      setNotSupported(true);
-    }
-  };
-
-  const handleSuccess = (stream: MediaStream) => {
-    navigator.mediaDevices.enumerateDevices().then((mediaDevice) => {
-      const devices = mediaDevice.filter((i) => i.kind === "videoinput");
-      setNumberOfCameras(devices.length);
-      setDevices(devices);
-      if (!activeDeviceId) {
-        setActiveDeviceId(devices[0]?.deviceId);
-      }
-    });
-
-    return stream;
-  };
-
-  const takePhoto = (): string | undefined => {
+  const takePhoto = useCallback((): string | undefined => {
     if (
       !playerRef.current ||
       !canvasRef.current ||
@@ -105,31 +118,21 @@ export const useCameraProviderLogic = () => {
     }
 
     return canvasRef.current.toDataURL("image/jpeg");
-  };
+  }, []);
 
-  const addImage = (imageData: string) => {
+  const addImage = useCallback((imageData: string) => {
     setImages((prevImages) => [...prevImages, imageData]);
-  };
+  }, []);
 
-  const removeImage = (index: number) => {
+  const removeImage = useCallback((index: number) => {
     setImages((prevImages) => prevImages.filter((_, i) => i !== index));
-  };
+  }, []);
 
-  const resetImages = () => {
+  const resetImages = useCallback(() => {
     setImages([]);
-  };
+  }, []);
 
-  const stopStream = () => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-      setStream(null);
-      if (playerRef.current) {
-        playerRef.current.srcObject = null;
-      }
-    }
-  };
-
-  const switchCamera = () => {
+  const switchCamera = useCallback(() => {
     if (numberOfCameras < 1) {
       throw new Error(defaultErrorMessages.noCameraAccessible);
     }
@@ -137,27 +140,46 @@ export const useCameraProviderLogic = () => {
     if (nextDevice) {
       setActiveDeviceId(nextDevice.deviceId);
     }
-  };
+  }, [activeDeviceId, devices, numberOfCameras]);
 
-  return {
-    numberOfCameras,
-    activeDeviceId,
-    images,
-    devices,
-    playerRef,
-    canvasRef,
-    containerRef,
-    notSupported,
-    permissionDenied,
-    setNumberOfCameras,
-    setActiveDeviceId,
-    setDevices,
-    addImage,
-    removeImage,
-    resetImages,
-    initCameraStream,
-    takePhoto,
-    stopStream,
-    switchCamera,
-  };
+  const value = useMemo(
+    () => ({
+      numberOfCameras,
+      activeDeviceId,
+      images,
+      devices,
+      playerRef,
+      canvasRef,
+      containerRef,
+      notSupported,
+      permissionDenied,
+      setNumberOfCameras,
+      setActiveDeviceId,
+      setDevices,
+      addImage,
+      removeImage,
+      resetImages,
+      initCameraStream,
+      takePhoto,
+      stopStream,
+      switchCamera,
+    }),
+    [
+      numberOfCameras,
+      activeDeviceId,
+      images,
+      devices,
+      notSupported,
+      permissionDenied,
+      addImage,
+      removeImage,
+      resetImages,
+      initCameraStream,
+      takePhoto,
+      stopStream,
+      switchCamera,
+    ]
+  );
+
+  return value;
 };

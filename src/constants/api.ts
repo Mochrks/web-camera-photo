@@ -11,4 +11,5 @@ export const SERVICE_HOSTS = {
   package: process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL,
   promo: process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL,
   session_photo: process.env.NEXT_PUBLIC_SESSION_SERVICE_URL,
+  socket_notification: process.env.NEXT_PUBLIC_SOCKET_URL,
 };

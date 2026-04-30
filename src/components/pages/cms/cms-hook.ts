@@ -7,11 +7,88 @@ import { useSelector } from "react-redux";
 import { RootState } from "@/store";
 import { navItems } from "./cms-constants";
 import { useIdleTimer } from "react-idle-timer";
+import { useSocket } from "@/context/socket/SocketContext";
 
 export const useCMS = () => {
   const { user } = useSelector((state: RootState) => state.auth);
   const [isClient, setIsClient] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activities, setActivities] = useState<any[]>([]);
+  const { socket } = useSocket();
+
+  // Helper for relative time
+  const formatTime = (dateString: string | null) => {
+    if (!dateString) return "Just now";
+    try {
+      const now = new Date();
+      const past = new Date(dateString);
+      const diffInMs = now.getTime() - past.getTime();
+      const diffInSecs = Math.floor(diffInMs / 1000);
+      const diffInMins = Math.floor(diffInSecs / 60);
+
+      if (diffInSecs < 60) return "Just now";
+      if (diffInMins < 60) return `${diffInMins} mins ago`;
+      const diffInHours = Math.floor(diffInMins / 60);
+      if (diffInHours < 24) return `${diffInHours} hours ago`;
+      return past.toLocaleDateString();
+    } catch (e) {
+      return "Recently";
+    }
+  };
+
+  useEffect(() => {
+    if (!socket) return;
+
+    const mapActivity = (data: any, isNew: boolean = false) => {
+      const isPaid = data?.payment === "PAID" || data?.payment === "SUCCESS";
+      return {
+        id: data?.id || data?.sessionCode || Date.now() + Math.random(),
+        title: isPaid ? "Payment Successful" : "Transaction Failed",
+        desc: isPaid
+          ? `${data?.customerName || "Customer"} purchased '${data?.packageName || "Package"}'`
+          : `${data?.customerName || "Customer"}'s payment was declined`,
+        packagePrice: data?.packagePrice || "0",
+        paymentStatus: data?.payment || (isPaid ? "PAID" : "FAILED"),
+        time: formatTime(data?.paidAt),
+        status: isPaid ? "success" : "error",
+        isRead: !isNew, // If it's a new real-time notif, mark as unread
+      };
+    };
+
+    const handleNewActivity = (data: any) => {
+      setActivities((prev) => [mapActivity(data, true), ...prev].slice(0, 10));
+    };
+
+    const handlePaymentHistory = (dataList: any) => {
+      console.log("📜 Payment History Received:", dataList);
+      if (Array.isArray(dataList)) {
+        const history = dataList.map((item) => mapActivity(item, false));
+        setActivities(history.slice(0, 10));
+      }
+    };
+
+    // Request history on mount
+    socket.emit("get_payment_history");
+
+    // Also request if socket reconnects
+    const onConnect = () => {
+      socket.emit("get_payment_history");
+    };
+
+    socket.on("connect", onConnect);
+    socket.on("payment_success", handleNewActivity);
+    socket.on("payment_history", handlePaymentHistory);
+
+    return () => {
+      socket.off("connect", onConnect);
+      socket.off("payment_success", handleNewActivity);
+      socket.off("payment_history", handlePaymentHistory);
+    };
+  }, [socket]);
+
+  const markAllAsRead = useCallback(() => {
+    setActivities((prev) => prev.map((act) => ({ ...act, isRead: true })));
+  }, []);
 
   useEffect(() => {
     setIsClient(true);
@@ -78,5 +155,8 @@ export const useCMS = () => {
     showIdleModal,
     idleCountdown,
     handleStayLoggedIn,
+    activities,
+    markAllAsRead,
+    unreadCount: activities.filter((a) => !a.isRead).length,
   };
 };

@@ -3,7 +3,16 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { Bell, Search, Sparkles, LogOut, ChevronRight, Menu, UserCircle } from "lucide-react";
+import {
+  Bell,
+  BellOff,
+  Search,
+  Sparkles,
+  LogOut,
+  ChevronRight,
+  Menu,
+  UserCircle,
+} from "lucide-react";
 import { motion } from "framer-motion";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { APP_NAME, APP_FULL_VERSION } from "@/utils/version";
@@ -28,6 +37,7 @@ import {
 import { useCMS } from "./cms-hook";
 
 import { getInitials, getDisplayName, getDisplayRole } from "@/helpers/user";
+import { cn } from "@/lib/utils";
 
 export default function CMSLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const {
@@ -40,6 +50,9 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
     showIdleModal,
     idleCountdown,
     handleStayLoggedIn,
+    activities,
+    unreadCount,
+    markAllAsRead,
   } = useCMS();
 
   const pathname = usePathname();
@@ -144,7 +157,7 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <DropdownMenu>
+            <DropdownMenu onOpenChange={(open) => open && markAllAsRead()}>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
@@ -152,7 +165,11 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
                   className="relative text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-800 rounded-full transition-all active:scale-95"
                 >
                   <Bell className="w-5 h-5" />
-                  <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-white dark:border-neutral-900 animate-pulse" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-white dark:border-neutral-900 animate-in zoom-in">
+                      {unreadCount}
+                    </span>
+                  )}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -164,9 +181,11 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
                     <div className="space-y-1">
                       <h3 className="text-xl font-black flex items-center gap-2">
                         <span>Activity</span>
-                        <span className="px-2 py-0.5 bg-indigo-600 text-[10px] text-white rounded-full">
-                          3 New
-                        </span>
+                        {unreadCount > 0 && (
+                          <span className="px-2 py-0.5 bg-indigo-600 text-[10px] text-white rounded-full">
+                            {unreadCount} New
+                          </span>
+                        )}
                       </h3>
                       <p className="text-[10px] text-neutral-400 font-bold uppercase tracking-widest pl-1">
                         Recent transaction alerts
@@ -175,83 +194,76 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
                   </div>
                 </DropdownMenuLabel>
                 <div className="max-h-[400px] overflow-y-auto custom-scrollbar">
-                  {[
-                    {
-                      id: 1,
-                      title: "Payment Successful",
-                      desc: "Alex Johnson purchased 'Classic Pack'",
-                      amount: "$86.68",
-                      time: "2 mins ago",
-                      status: "success",
-                    },
-                    {
-                      id: 2,
-                      title: "Transaction Failed",
-                      desc: "Sarah Miller's payment was declined",
-                      amount: "$63.16",
-                      time: "15 mins ago",
-                      status: "error",
-                    },
-                    {
-                      id: 3,
-                      title: "New Order",
-                      desc: "Michael Chen purchased 'VVIP Experience'",
-                      amount: "$110.42",
-                      time: "1 hour ago",
-                      status: "success",
-                    },
-                    {
-                      id: 4,
-                      title: "Payout Completed",
-                      desc: "Weekly revenue transferred to bank",
-                      amount: "$2,450.00",
-                      time: "3 hours ago",
-                      status: "success",
-                    },
-                  ].map((notif) => (
-                    <DropdownMenuItem
-                      key={notif.id}
-                      className="p-4 flex gap-4 cursor-pointer focus:bg-neutral-50 dark:focus:bg-neutral-800/50 transition-colors border-b border-neutral-50 dark:border-neutral-800/50 last:border-none"
-                    >
-                      <div
-                        className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                          notif.status === "success"
-                            ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"
-                            : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
-                        }`}
-                      >
-                        {notif.status === "success" ? (
-                          <Sparkles className="w-5 h-5" />
-                        ) : (
-                          <Bell className="w-5 h-5" />
-                        )}
+                  {activities.length === 0 ? (
+                    <div className="py-12 flex flex-col items-center justify-center text-center px-6">
+                      <div className="w-16 h-16 bg-neutral-50 dark:bg-neutral-800 rounded-full flex items-center justify-center mb-4">
+                        <BellOff className="w-8 h-8 text-neutral-300 dark:text-neutral-600" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2 mb-0.5">
-                          <p className="text-sm font-bold text-neutral-900 dark:text-white truncate">
-                            {notif.title}
-                          </p>
-                          <span className="text-[10px] font-medium text-neutral-400 whitespace-nowrap">
-                            {notif.time}
-                          </span>
-                        </div>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mb-1">
-                          {notif.desc}
-                        </p>
-                        <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
-                          Amount: {notif.amount}
-                        </p>
-                      </div>
-                    </DropdownMenuItem>
-                  ))}
-                </div>
-                <div className="p-4 bg-neutral-50/50 dark:bg-neutral-900/50 border-t border-neutral-100 dark:border-neutral-800">
-                  <Button
-                    variant="ghost"
-                    className="w-full h-10 text-xs font-bold text-neutral-500 hover:text-indigo-600 transition-colors rounded-xl"
-                  >
-                    View all activity logs
-                  </Button>
+                      <h4 className="text-sm font-bold text-neutral-900 dark:text-white mb-1">
+                        No new activity
+                      </h4>
+                      <p className="text-xs text-neutral-400 max-w-[200px] leading-relaxed">
+                        When transactions occur, they will appear here in real-time.
+                      </p>
+                    </div>
+                  ) : (
+                    activities.map((notif) => {
+                      const getStatusStyles = (status: string) => {
+                        switch (status) {
+                          case "PAID":
+                            return "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/20";
+                          case "FAILED":
+                            return "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400 border border-rose-100 dark:border-rose-500/20";
+                          default:
+                            return "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 border border-amber-100 dark:border-amber-500/20";
+                        }
+                      };
+
+                      return (
+                        <DropdownMenuItem
+                          key={notif.id}
+                          className={cn(
+                            "p-4 flex gap-4 cursor-pointer focus:bg-neutral-50 dark:focus:bg-neutral-800/50 transition-colors border-b border-neutral-50 dark:border-neutral-800/50 last:border-none relative",
+                            !notif.isRead && "bg-indigo-50/30 dark:bg-indigo-500/5"
+                          )}
+                        >
+                          {!notif.isRead && (
+                            <span className="absolute left-1.5 top-1/2 -translate-y-1/2 w-1 h-8 bg-indigo-500 rounded-full" />
+                          )}
+                          <div
+                            className={cn(
+                              "w-10 h-10 rounded-2xl flex items-center justify-center shrink-0",
+                              notif.status === "success"
+                                ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400"
+                                : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400"
+                            )}
+                          >
+                            {notif.status === "success" ? (
+                              <Sparkles className="w-5 h-5" />
+                            ) : (
+                              <Bell className="w-5 h-5" />
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2 mb-0.5">
+                              <p className="text-sm font-bold text-neutral-900 dark:text-white truncate">
+                                {notif.title}
+                              </p>
+                              <span className="text-[10px] font-medium text-neutral-400 whitespace-nowrap">
+                                {notif.time}
+                              </span>
+                            </div>
+                            <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mb-1">
+                              {notif.desc}
+                            </p>
+                            <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                              Amount: {notif.packagePrice}
+                            </p>
+                          </div>
+                        </DropdownMenuItem>
+                      );
+                    })
+                  )}
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>

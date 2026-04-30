@@ -58,7 +58,12 @@ export const usePackage = () => {
       if (response.success) {
         // Convert duration_minutes to seconds for the session context
         const durationSeconds = selectedPkg.duration_minutes * 60;
-        startSession(selectedPkg.name, customerName, durationSeconds);
+        startSession(
+          String(response.data.session.id),
+          selectedPkg.name,
+          customerName,
+          durationSeconds
+        );
       } else {
         toast.error("Failed to create session. Please try again.");
       }

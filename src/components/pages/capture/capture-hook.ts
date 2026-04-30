@@ -2,9 +2,11 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import type { ConfettiRef } from "@/components/ui/confetti";
 import { useSession } from "@/context/session/SessionContext";
 import { useRouter } from "next/navigation";
+import { sessionService } from "@/services/session.service";
+import { toast } from "sonner";
 
 export const useCapture = () => {
-  const { timeLeft, isActive } = useSession();
+  const { timeLeft, isActive, sessionId } = useSession();
   const [selectedLayout, setSelectedLayout] = useState<number | null>(null);
   const [requiredPhotos, setRequiredPhotos] = useState(3);
   const [showCamera, setShowCamera] = useState(false);
@@ -12,9 +14,25 @@ export const useCapture = () => {
   const [finalImage, setFinalImage] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const [retakeIndex, setRetakeIndex] = useState<number | null>(null);
   const confettiRef = useRef<ConfettiRef>(null);
   const router = useRouter();
+
+  // Helper to convert data URL to Blob
+  const dataURLtoBlob = (dataurl: string) => {
+    const arr = dataurl.split(",");
+    const mimeMatch = arr[0].match(/:(.*?);/);
+    if (!mimeMatch) return null;
+    const mime = mimeMatch[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new Blob([u8arr], { type: mime });
+  };
 
   useEffect(() => {
     if (!isActive) {
@@ -76,9 +94,59 @@ export const useCapture = () => {
     setIsFinished(false);
   }, []);
 
-  const handleFinish = useCallback(() => {
-    setIsFinished(true);
-  }, []);
+  const handleFinish = async () => {
+    console.log("🛠 Debug Finish:", {
+      sessionId,
+      hasFinalImage: !!finalImage,
+      photoCount: capturedImages.length,
+    });
+
+    if (!sessionId) {
+      toast.error("Session ID is missing. Please restart from the package page.");
+      return;
+    }
+    if (!finalImage) {
+      toast.error("Final layout is still generating. Please wait a second.");
+      return;
+    }
+    if (capturedImages.length === 0) {
+      toast.error("No photos captured. Please take photos first.");
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const formData = new FormData();
+
+      // 1. Append captured individual images
+      capturedImages.forEach((img, index) => {
+        const blob = dataURLtoBlob(img);
+        if (blob) {
+          formData.append("photos", blob, `photo_${index + 1}.jpg`);
+        }
+      });
+
+      // 2. Append final layout frame
+      const frameBlob = dataURLtoBlob(finalImage);
+      if (frameBlob) {
+        formData.append("photos", frameBlob, `frame_result.jpg`);
+      }
+
+      const response = await sessionService.session_photo.uploadPhotos(sessionId, formData);
+
+      if (response.success) {
+        setIsFinished(true);
+        toast.success("Photos generated successfully!");
+      } else {
+        toast.error("Failed to upload photos. Please try again.");
+      }
+    } catch (error) {
+      console.error("Upload failed:", error);
+      toast.error("Upload error. Please check your connection.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
 
   const handlePrint = () => {
     const printWindow = window.open("", "_blank");
@@ -170,6 +238,7 @@ export const useCapture = () => {
     timeLeft,
     isTimerActive: isActive,
     isFinished,
+    isUploading,
     retakeIndex,
   };
 };

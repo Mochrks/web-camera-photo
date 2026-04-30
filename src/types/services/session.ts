@@ -60,8 +60,22 @@ export interface CreateSessionRequest {
 
 export interface CreateSessionResponse {
   success: boolean;
+  message?: string;
   data: {
-    id: string;
-    session_id: string;
+    session: {
+      id: number;
+      sessionCode: string;
+      status: string;
+      requiredPhotos: number;
+      customerName: string;
+      durationMinutes: number;
+      endsAt: string;
+    };
+    payment: {
+      orderId: string;
+      grossAmount: string;
+      status: string;
+      paidAt: string;
+    };
   };
 }
