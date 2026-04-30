@@ -12,6 +12,8 @@ import {
   SessionListRequest,
   SessionListResponse,
   LatestPhotosResponse,
+  GalleryFoldersResponse,
+  GalleryDetailResponse,
 } from "@/types/services/session";
 
 /**
@@ -92,6 +94,16 @@ export const sessionService = {
     },
     latestPhotos: async (): Promise<LatestPhotosResponse> => {
       const response = await API("session_photo.latestPhotos");
+      return response.data;
+    },
+    galleryFolders: async (): Promise<GalleryFoldersResponse> => {
+      const response = await API("session_photo.galleryFolders");
+      return response.data;
+    },
+    galleryDetail: async (customerName: string): Promise<GalleryDetailResponse> => {
+      const response = await API("session_photo.galleryDetail", {
+        query: { customerName },
+      });
       return response.data;
     },
   },

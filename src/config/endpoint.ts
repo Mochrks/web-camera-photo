@@ -164,6 +164,14 @@ const endpoint: Record<string, any> = {
       method: "get",
       url: "/sessions/latest-photos",
     },
+    galleryFolders: {
+      method: "get",
+      url: "/sessions/gallery/folders",
+    },
+    galleryDetail: {
+      method: "get",
+      url: "/sessions/gallery/:customerName",
+    },
   },
 };
 

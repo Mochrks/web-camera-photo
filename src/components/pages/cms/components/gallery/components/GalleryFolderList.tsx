@@ -2,11 +2,11 @@
 
 import React from "react";
 import { Folder } from "lucide-react";
-import { SessionItem } from "@/types/services/session";
+import { GalleryFolderItem } from "@/types/services/session";
 
 interface GalleryFolderListProps {
-  sessions: SessionItem[];
-  handleOpenSession: (session: SessionItem) => void;
+  sessions: GalleryFolderItem[];
+  handleOpenSession: (session: GalleryFolderItem) => void;
 }
 
 export const GalleryFolderList = ({ sessions, handleOpenSession }: GalleryFolderListProps) => {
@@ -17,23 +17,23 @@ export const GalleryFolderList = ({ sessions, handleOpenSession }: GalleryFolder
           <thead>
             <tr className="bg-neutral-50/50 dark:bg-neutral-800/50 border-b border-neutral-100 dark:border-neutral-800">
               <th className="px-8 py-6 text-[10px] font-bold text-neutral-400 uppercase tracking-widest pl-10">
-                Folder Name
+                Customer Name
               </th>
               <th className="px-8 py-6 text-[10px] font-bold text-neutral-400 uppercase tracking-widest">
-                Code
+                Folder
               </th>
               <th className="px-8 py-6 text-[10px] font-bold text-neutral-400 uppercase tracking-widest text-center">
-                Items
+                Sessions
               </th>
               <th className="px-8 py-6 text-[10px] font-bold text-neutral-400 uppercase tracking-widest text-right pr-10">
-                Created At
+                Last Activity
               </th>
             </tr>
           </thead>
           <tbody>
-            {sessions.map((session) => (
+            {sessions.map((session, index) => (
               <tr
-                key={session.id}
+                key={session.customerName + index}
                 onClick={() => handleOpenSession(session)}
                 className="group border-b border-neutral-50 dark:border-neutral-800 last:border-none hover:bg-indigo-50/30 dark:hover:bg-indigo-500/5 cursor-pointer transition-colors"
               >
@@ -49,17 +49,17 @@ export const GalleryFolderList = ({ sessions, handleOpenSession }: GalleryFolder
                 </td>
                 <td className="px-8 py-5">
                   <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 font-mono">
-                    {session.sessionCode}
+                    {session.folderName}
                   </span>
                 </td>
                 <td className="px-8 py-5 text-center">
                   <span className="px-3 py-1 bg-neutral-100 dark:bg-neutral-800 rounded-lg text-[10px] font-bold text-neutral-600 dark:text-neutral-400 uppercase tracking-widest">
-                    {session.photos.length}
+                    {session.totalSessions} Sessions
                   </span>
                 </td>
                 <td className="px-8 py-5 text-right pr-10">
                   <span className="text-xs font-bold text-neutral-400 uppercase">
-                    {new Date(session.paidAt).toLocaleDateString()}
+                    {new Date(session.lastActivityAt).toLocaleDateString()}
                   </span>
                 </td>
               </tr>
