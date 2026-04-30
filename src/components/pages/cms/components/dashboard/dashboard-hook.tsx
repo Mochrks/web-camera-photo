@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { DataTableColumn } from "@/components/shared/data-table";
 import { stats } from "./dashboard-constants";
-import { useDashboardSummary } from "@/hooks/use-query/use-dashboard";
+import { useDashboardSummary, useDashboardTransactions } from "@/hooks/use-query/use-dashboard";
 
 const getStatusStyles = (status: string) => {
   switch (status.toLowerCase()) {
@@ -19,6 +19,7 @@ const getStatusStyles = (status: string) => {
     case "pending":
       return "bg-amber-50 text-amber-600";
     case "failed":
+    case "paid":
       return "bg-rose-50 text-rose-600";
     default:
       return "bg-neutral-50 text-neutral-600";
@@ -32,8 +33,19 @@ export const useDashboard = () => {
   const [transactionPage, setTransactionPage] = useState(1);
   const [transactionLimit, setTransactionLimit] = useState(10);
 
-  const { data: response, isLoading, isError } = useDashboardSummary(dateRange);
+  const {
+    data: response,
+    isLoading: isSummaryLoading,
+    isError: isSummaryError,
+  } = useDashboardSummary(dateRange);
   const summaryData = response?.data;
+
+  const {
+    data: txResponse,
+    isLoading: isTxLoading,
+    isError: isTxError,
+  } = useDashboardTransactions(searchTerm, transactionPage, transactionLimit);
+  const allTxData = txResponse?.data;
 
   const statsData = summaryData
     ? [
@@ -86,7 +98,6 @@ export const useDashboard = () => {
       render: (item) => (
         <div className="flex flex-col">
           <span className="font-bold text-neutral-900 dark:text-white">{item.user}</span>
-          <span className="text-[10px] text-neutral-400">{item.email || "-"}</span>
         </div>
       ),
     },
@@ -97,7 +108,7 @@ export const useDashboard = () => {
       ),
     },
     {
-      header: "Date",
+      header: "Time",
       render: (item) => <span className="text-xs text-neutral-500">{item.duration}</span>,
     },
     {
@@ -140,8 +151,10 @@ export const useDashboard = () => {
     TrendingUp,
     Clock,
     CheckCircle2,
-    isLoading,
-    isError,
+    isSummaryLoading,
+    isTxLoading,
+    isSummaryError,
+    isTxError,
     isTransactionDialogOpen,
     setIsTransactionDialogOpen,
     dateRange,
@@ -155,10 +168,7 @@ export const useDashboard = () => {
       setTransactionLimit(limit);
       setTransactionPage(1);
     },
-    totalTransactionPages: Math.ceil(transactions.length / transactionLimit),
-    paginatedTransactions: transactions.slice(
-      (transactionPage - 1) * transactionLimit,
-      transactionPage * transactionLimit
-    ),
+    totalTransactionPages: allTxData?.pagination.totalPages || 0,
+    paginatedTransactions: allTxData?.list || [],
   };
 };

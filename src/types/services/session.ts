@@ -79,3 +79,57 @@ export interface CreateSessionResponse {
     };
   };
 }
+
+export interface SessionItem {
+  id: number;
+  sessionCode: string;
+  customerName: string;
+  packageName: string;
+  packagePrice: number;
+  payment: string;
+  paidAt: string;
+  durationMinutes: number;
+  endsAt: string;
+  photos: {
+    id: number;
+    url: string;
+    type: "photo" | "frame";
+    createdAt: string;
+  }[];
+}
+
+export interface SessionListRequest {
+  search: string;
+  pagination: {
+    page: number;
+    limit: number;
+  };
+}
+
+export interface SessionListResponse {
+  success: boolean;
+  data: SessionItem[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+export interface LatestPhotoItem {
+  sessionId: number;
+  sessionCode: string;
+  customerName: string;
+  folderName: string;
+  photoUrl: string;
+  width: number;
+  height: number;
+  uploadedAt: string;
+}
+
+export interface LatestPhotosResponse {
+  success: boolean;
+  message: string;
+  data: LatestPhotoItem[];
+}

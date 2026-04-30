@@ -208,17 +208,6 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
                     </div>
                   ) : (
                     activities.map((notif) => {
-                      const getStatusStyles = (status: string) => {
-                        switch (status) {
-                          case "PAID":
-                            return "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-500/20";
-                          case "FAILED":
-                            return "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400 border border-rose-100 dark:border-rose-500/20";
-                          default:
-                            return "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 border border-amber-100 dark:border-amber-500/20";
-                        }
-                      };
-
                       return (
                         <DropdownMenuItem
                           key={notif.id}
@@ -257,7 +246,7 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
                               {notif.desc}
                             </p>
                             <p className="text-[10px] font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
-                              Amount: {notif.packagePrice}
+                              Amount: Rp {Number(notif.packagePrice).toLocaleString("id-ID")}
                             </p>
                           </div>
                         </DropdownMenuItem>

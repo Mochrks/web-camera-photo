@@ -16,7 +16,20 @@ export const useDashboardSummary = (filter: string) => {
   return useQuery({
     queryKey: ["dashboard-summary", apiFilter],
     queryFn: () => dashboardService.getSummary(apiFilter),
-    staleTime: 0, // Set to 0 to ensure every change hits the network during testing
+    staleTime: 0,
+    gcTime: 5 * 60 * 1000,
+  });
+};
+
+export const useDashboardTransactions = (search: string, page: number, limit: number) => {
+  return useQuery({
+    queryKey: ["dashboard-transactions", search, page, limit],
+    queryFn: () =>
+      dashboardService.getTransactions({
+        search,
+        pagination: { page, limit },
+      }),
+    staleTime: 0,
     gcTime: 5 * 60 * 1000,
   });
 };

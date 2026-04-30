@@ -29,8 +29,10 @@ interface DashboardUIProps {
   recentTransactions: any[];
   allTransactions: any[];
   transactionColumns: any[];
-  isLoading: boolean;
-  isError: boolean;
+  isSummaryLoading: boolean;
+  isTxLoading: boolean;
+  isSummaryError: boolean;
+  isTxError: boolean;
   TrendingUp: any;
   Clock: any;
   CheckCircle2: any;
@@ -61,8 +63,10 @@ interface DashboardUIProps {
 export const DashboardUI = ({
   stats,
   recentTransactions,
-  isLoading,
-  isError,
+  isSummaryLoading,
+  isTxLoading,
+  isSummaryError,
+  isTxError,
   TrendingUp: TrendingIcon,
   Clock: ClockIcon,
   isTransactionDialogOpen,
@@ -81,7 +85,7 @@ export const DashboardUI = ({
   quickAnalytics,
   storage,
 }: DashboardUIProps) => {
-  if (isLoading) {
+  if (isSummaryLoading) {
     return <DashboardSkeleton />;
   }
 
@@ -378,7 +382,7 @@ export const DashboardUI = ({
               title="Full Transaction Logs"
               columns={transactionColumns}
               data={paginatedTransactions}
-              isLoading={false}
+              isLoading={isTxLoading}
               onSearch={setSearchTerm}
               searchPlaceholder="Search by transaction ID or user..."
               pagination={{

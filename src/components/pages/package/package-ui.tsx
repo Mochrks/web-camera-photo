@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { PackageItem } from "@/types/services/session";
+import { cn } from "@/lib/utils";
 
 interface PackageUIProps {
   step: "SELECT_PACKAGE" | "PAYMENT";
@@ -21,6 +22,11 @@ interface PackageUIProps {
   formatDuration: (minutes: number) => string;
   handleSelectPackage: (pkg: PackageItem) => void;
   handlePayment: () => void;
+  voucherCode: string;
+  setVoucherCode: (code: string) => void;
+  discountAmount: number;
+  isVoucherApplied: boolean;
+  handleApplyVoucher: () => void;
 }
 
 export const PackageUI = ({
@@ -36,6 +42,11 @@ export const PackageUI = ({
   formatDuration,
   handleSelectPackage,
   handlePayment,
+  voucherCode,
+  setVoucherCode,
+  discountAmount,
+  isVoucherApplied,
+  handleApplyVoucher,
 }: PackageUIProps) => {
   return (
     <div className="min-h-screen bg-black text-white selection:bg-indigo-500/30 overflow-hidden relative flex flex-col items-center justify-center p-6">
@@ -174,32 +185,74 @@ export const PackageUI = ({
                 Complete your details to start the photobooth session.
               </p>
 
-              <div className="bg-black/50 rounded-2xl p-6 mb-8 border border-white/5">
-                <div className="flex justify-between items-center mb-2">
+              <div className="bg-black/50 rounded-2xl p-6 mb-8 border border-white/5 space-y-4">
+                <div className="flex justify-between items-center">
                   <span className="text-white/60 font-medium">Selected Package</span>
-                  <span className="font-bold text-indigo-400">{selectedPkg.name}</span>
+                  <span className="font-bold text-indigo-400">{selectedPkg?.name || "-"}</span>
                 </div>
-                <div className="flex justify-between items-center mb-4">
+                <div className="flex justify-between items-center">
                   <span className="text-white/60 font-medium">Duration</span>
-                  <span className="font-bold">{formatDuration(selectedPkg.duration_minutes)}</span>
+                  <span className="font-bold">
+                    {formatDuration(selectedPkg?.duration_minutes ?? 0)}
+                  </span>
                 </div>
-                <div className="h-px w-full bg-white/10 mb-4" />
+                {isVoucherApplied && (
+                  <div className="flex justify-between items-center text-emerald-400">
+                    <span className="font-medium">Discount</span>
+                    <span className="font-bold">-{formatPrice(discountAmount)}</span>
+                  </div>
+                )}
+                <div className="h-px w-full bg-white/10" />
                 <div className="flex justify-between items-center">
                   <span className="text-white/60 font-medium">Total Amount</span>
                   <span className="text-2xl font-black text-emerald-400">
-                    {formatPrice(selectedPkg.price)}
+                    {formatPrice((selectedPkg?.price ?? 0) - discountAmount)}
                   </span>
                 </div>
               </div>
 
               <div className="space-y-6">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 ml-1">
+                  <label
+                    htmlFor="voucher-input"
+                    className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 ml-1"
+                  >
+                    Voucher Code (Optional)
+                  </label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="voucher-input"
+                      value={voucherCode}
+                      onChange={(e) => setVoucherCode(e.target.value)}
+                      placeholder="Enter code"
+                      className="h-14 bg-white/5 border-white/10 text-white rounded-xl focus-visible:ring-indigo-500/50 uppercase"
+                    />
+                    <Button
+                      onClick={handleApplyVoucher}
+                      disabled={!voucherCode || isVoucherApplied}
+                      className={cn(
+                        "h-14 px-6 rounded-xl font-bold uppercase transition-all",
+                        isVoucherApplied
+                          ? "bg-emerald-500/20 text-emerald-500"
+                          : "bg-white text-black"
+                      )}
+                    >
+                      {isVoucherApplied ? "Applied" : "Apply"}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="customer-name-input"
+                    className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 ml-1"
+                  >
                     Customer Name
                   </label>
                   <div className="relative">
                     <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/40" />
                     <Input
+                      id="customer-name-input"
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Enter your name"

@@ -18,7 +18,11 @@ import {
   useDeactivateUser,
 } from "@/hooks/use-query/use-users";
 
+import { useSelector } from "react-redux";
+import { RootState } from "@/store";
+
 export const useUser = () => {
+  const { user: currentUser } = useSelector((state: RootState) => state.auth);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
   const [search, setSearch] = useState("");
@@ -159,24 +163,30 @@ export const useUser = () => {
             >
               <Edit2 className="w-4 h-4" />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              title={user.isActive ? "Deactivate User" : "Activate User"}
-              onClick={() => handleToggleStatus(user.id, user.isActive)}
-              className={`h-9 w-9 rounded-xl transition-all shadow-sm ${
-                user.isActive
-                  ? "bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400"
-                  : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400"
-              }`}
-            >
-              {user.isActive ? <Power className="w-4 h-4" /> : <ShieldAlert className="w-4 h-4" />}
-            </Button>
+            {currentUser?.role !== "ADMIN" && (
+              <Button
+                variant="ghost"
+                size="icon"
+                title={user.isActive ? "Deactivate User" : "Activate User"}
+                onClick={() => handleToggleStatus(user.id, user.isActive)}
+                className={`h-9 w-9 rounded-xl transition-all shadow-sm ${
+                  user.isActive
+                    ? "bg-rose-50 text-rose-600 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-400"
+                    : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400"
+                }`}
+              >
+                {user.isActive ? (
+                  <Power className="w-4 h-4" />
+                ) : (
+                  <ShieldAlert className="w-4 h-4" />
+                )}
+              </Button>
+            )}
           </div>
         ),
       },
     ],
-    [handleToggleStatus, handleEditClick, currentPage, itemsPerPage]
+    [handleToggleStatus, handleEditClick, currentPage, itemsPerPage, currentUser?.role]
   );
 
   const onSubmit = (values: UserFormValues) => {

@@ -82,6 +82,10 @@ const endpoint: Record<string, any> = {
       method: "get",
       url: "/dashboard/summary",
     },
+    transactions: {
+      method: "post",
+      url: "/dashboard/transactions",
+    },
   },
   package: {
     list: {
@@ -151,6 +155,14 @@ const endpoint: Record<string, any> = {
     uploadPhotos: {
       method: "post",
       url: "/sessions/:id/upload-photos",
+    },
+    list: {
+      method: "post",
+      url: "/sessions/list",
+    },
+    latestPhotos: {
+      method: "get",
+      url: "/sessions/latest-photos",
     },
   },
 };

@@ -10,6 +10,9 @@ export const usePackage = () => {
   const [packages, setPackages] = useState<PackageItem[]>([]);
   const [selectedPkg, setSelectedPkg] = useState<PackageItem | null>(null);
   const [customerName, setCustomerName] = useState("");
+  const [voucherCode, setVoucherCode] = useState("");
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [isVoucherApplied, setIsVoucherApplied] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -45,11 +48,32 @@ export const usePackage = () => {
     setStep("PAYMENT");
   };
 
+  const handleApplyVoucher = () => {
+    if (!voucherCode) return;
+
+    // Dummy Voucher Logic
+    if (voucherCode.toUpperCase() === "PHOTO10") {
+      setDiscountAmount(10000);
+      setIsVoucherApplied(true);
+      toast.success("Voucher Applied! Discount Rp 10.000");
+    } else if (voucherCode.toUpperCase() === "PROMO50") {
+      const discount = selectedPkg ? selectedPkg.price * 0.5 : 0;
+      setDiscountAmount(discount);
+      setIsVoucherApplied(true);
+      toast.success("Voucher Applied! 50% Discount");
+    } else {
+      setDiscountAmount(0);
+      setIsVoucherApplied(false);
+      toast.error("Invalid voucher code");
+    }
+  };
+
   const handlePayment = async () => {
     if (!customerName || !selectedPkg) return;
     setIsProcessing(true);
 
     try {
+      // In a real app, you'd send voucherCode to the API
       const response = await sessionService.session_photo.create({
         package_id: selectedPkg.id,
         customer_name: customerName,
@@ -90,6 +114,11 @@ export const usePackage = () => {
     selectedPkg,
     customerName,
     setCustomerName,
+    voucherCode,
+    setVoucherCode,
+    discountAmount,
+    isVoucherApplied,
+    handleApplyVoucher,
     isProcessing,
     isLoading,
     formatPrice,

@@ -44,3 +44,25 @@ export interface DashboardSummaryResponse {
   message: string;
   data: DashboardSummary;
 }
+
+export interface TransactionListRequest {
+  search: string;
+  pagination: {
+    page: number;
+    limit: number;
+  };
+}
+
+export interface TransactionListResponse {
+  status: string;
+  message: string;
+  data: {
+    list: Transaction[];
+    pagination: {
+      page: number;
+      limit: number;
+      totalRows: number;
+      totalPages: number;
+    };
+  };
+}
