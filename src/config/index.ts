@@ -51,6 +51,9 @@ apiClient.interceptors.request.use(
 
 apiClient.interceptors.response.use(
   (response) => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("api-online"));
+    }
     return response;
   },
   async (error: AxiosError) => {

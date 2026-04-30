@@ -6,6 +6,9 @@ import {
   FilterListResponse,
   FrameListRequest,
   FrameListResponse,
+  PackageListResponse,
+  CreateSessionRequest,
+  CreateSessionResponse,
 } from "@/types/services/session";
 
 /**
@@ -55,6 +58,19 @@ export const sessionService = {
     delete: async (id: number): Promise<GenericResponse> => {
       const response = await API("frames.delete", {
         query: { id },
+      });
+      return response.data;
+    },
+  },
+  // New Session Photo API
+  session_photo: {
+    packages: async (): Promise<PackageListResponse> => {
+      const response = await API("session_photo.packages");
+      return response.data;
+    },
+    create: async (payload: CreateSessionRequest): Promise<CreateSessionResponse> => {
+      const response = await API("session_photo.createSession", {
+        data: payload,
       });
       return response.data;
     },

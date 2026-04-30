@@ -139,6 +139,16 @@ const endpoint: Record<string, any> = {
       url: "/promos/inactive/:id",
     },
   },
+  session_photo: {
+    packages: {
+      method: "get",
+      url: "/packages/list",
+    },
+    createSession: {
+      method: "post",
+      url: "/sessions/create",
+    },
+  },
 };
 
 export default endpoint;

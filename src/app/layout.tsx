@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "@/styles/globals.css";
 import React from "react";
 import { CameraProvider } from "@/components/camera/camera-provider/index";
@@ -11,7 +11,10 @@ import { ThemeProvider } from "@/providers/theme-provider";
 import { Toaster } from "sonner";
 import { OfflineIndicator } from "@/components/shared/offline-indicator";
 
-const inter = Inter({ subsets: ["latin"] });
+const googleSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-google-sans",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -53,8 +56,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+    <html lang="en" className={googleSans.variable} suppressHydrationWarning>
+      <body className={googleSans.className}>
         <StoreProvider>
           <QueryProvider>
             <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
