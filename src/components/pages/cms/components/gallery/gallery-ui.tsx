@@ -1,152 +1,164 @@
 "use client";
 
-import React from "react";
-import { LayoutGrid, List, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import React, { useRef, useEffect } from "react";
+import { LayoutGrid, List, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { SessionItem } from "@/types/services/session";
-import { GallerySkeleton, GalleryEmpty } from "./components/GalleryStates";
+import { GalleryFolderItem, GallerySessionItem } from "@/types/services/session";
+import { GallerySkeleton, GalleryEmpty, GalleryDetailSkeleton } from "./components/GalleryStates";
 import { GalleryFolderGrid } from "./components/GalleryFolderGrid";
 import { GalleryFolderList } from "./components/GalleryFolderList";
 import { GallerySessionDetail } from "./components/GallerySessionDetail";
 
 interface GalleryUIProps {
-  sessions: SessionItem[];
+  sessions: GalleryFolderItem[];
   isLoading: boolean;
+  isDetailLoading: boolean;
+  isFetchingMore: boolean;
   viewMode: "grid" | "list";
   setViewMode: (mode: "grid" | "list") => void;
-  currentPage: number;
-  setCurrentPage: (page: number) => void;
-  totalPages: number;
   handleSearch: (value: string) => void;
-  selectedSession: SessionItem | null;
-  handleOpenSession: (session: SessionItem) => void;
+  selectedSession: GallerySessionItem[] | null;
+  handleOpenSession: (session: GalleryFolderItem) => void;
   handleCloseSession: () => void;
+  loadMore: () => void;
+  hasMore: boolean;
 }
 
 export const GalleryUI = ({
   sessions,
   isLoading,
+  isDetailLoading,
+  isFetchingMore,
   viewMode,
   setViewMode,
-  currentPage,
-  setCurrentPage,
-  totalPages,
   handleSearch,
   selectedSession,
   handleOpenSession,
   handleCloseSession,
+  loadMore,
+  hasMore,
 }: GalleryUIProps) => {
-  const renderContent = () => {
-    if (isLoading) return <GallerySkeleton />;
-    if (sessions.length === 0) return <GalleryEmpty />;
+  const observerTarget = useRef<HTMLDivElement>(null);
 
-    return viewMode === "grid" ? (
-      <GalleryFolderGrid sessions={sessions} handleOpenSession={handleOpenSession} />
-    ) : (
-      <GalleryFolderList sessions={sessions} handleOpenSession={handleOpenSession} />
+  useEffect(() => {
+    if (!observerTarget.current || !hasMore || isLoading || isFetchingMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          loadMore();
+        }
+      },
+      {
+        threshold: 0,
+        rootMargin: "200px",
+      }
     );
-  };
 
+    observer.observe(observerTarget.current);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [loadMore, hasMore, isLoading, isFetchingMore]);
+
+  // Handle Detail Loading State
+  if (isDetailLoading) {
+    return <GalleryDetailSkeleton />;
+  }
+
+  // Handle Open Session (Detail View)
   if (selectedSession) {
     return (
-      <GallerySessionDetail session={selectedSession} handleCloseSession={handleCloseSession} />
+      <GallerySessionDetail sessions={selectedSession} handleCloseSession={handleCloseSession} />
     );
   }
 
+  const renderContent = () => {
+    if (isLoading && sessions.length === 0) return <GallerySkeleton />;
+    if (sessions.length === 0) return <GalleryEmpty />;
+
+    return (
+      <div className="space-y-10">
+        {viewMode === "grid" ? (
+          <GalleryFolderGrid sessions={sessions} handleOpenSession={handleOpenSession} />
+        ) : (
+          <GalleryFolderList sessions={sessions} handleOpenSession={handleOpenSession} />
+        )}
+
+        {/* Infinite Scroll Skeleton Trigger */}
+        <div ref={observerTarget} className="pt-4">
+          {isFetchingMore && (
+            <div className="opacity-50">
+              <GallerySkeleton />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Header & Controls */}
-      <div className="flex flex-col xl:flex-row gap-6 justify-between items-start xl:items-center">
-        <div className="relative w-full xl:w-96">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400 w-5 h-5" />
-          <Input
-            placeholder="Search customer name..."
-            className="h-14 pl-12 pr-4 bg-neutral-50 dark:bg-neutral-800 border-none rounded-2xl focus-visible:ring-indigo-500 text-base shadow-sm"
-            onChange={(e) => handleSearch(e.target.value)}
-          />
+    <div className="space-y-8 pb-10">
+      {/* Header Section */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div>
+          <h2 className="text-2xl font-black text-neutral-900 dark:text-white uppercase tracking-tight">
+            Customer Gallery
+          </h2>
+          <p className="text-neutral-500 text-sm mt-1 font-medium">
+            Browse and manage all customer photo sessions.
+          </p>
         </div>
 
-        <div className="flex items-center gap-4 w-full sm:w-auto">
-          <div className="flex p-1 bg-neutral-100 dark:bg-neutral-800 rounded-2xl border border-neutral-200 dark:border-neutral-700">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setViewMode("grid")}
-              className={cn(
-                "h-10 px-4 rounded-xl font-bold transition-all gap-2",
-                viewMode === "grid"
-                  ? "bg-white dark:bg-neutral-700 text-indigo-600 dark:text-indigo-400 shadow-sm"
-                  : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
-              )}
-            >
-              <LayoutGrid className="w-4 h-4" />
-              <span className="hidden sm:inline">Grid</span>
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setViewMode("list")}
-              className={cn(
-                "h-10 px-4 rounded-xl font-bold transition-all gap-2",
-                viewMode === "list"
-                  ? "bg-white dark:bg-neutral-700 text-indigo-600 dark:text-indigo-400 shadow-sm"
-                  : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
-              )}
-            >
-              <List className="w-4 h-4" />
-              <span className="hidden sm:inline">List</span>
-            </Button>
-          </div>
+        <div className="flex items-center gap-2 bg-neutral-100/50 dark:bg-neutral-800/50 p-1.5 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("grid")}
+            className={cn(
+              "rounded-xl h-9 px-4",
+              viewMode === "grid"
+                ? "bg-white dark:bg-neutral-700 shadow-sm text-indigo-600 dark:text-indigo-400"
+                : "text-neutral-500 hover:text-neutral-900"
+            )}
+          >
+            <LayoutGrid className="w-4 h-4 mr-2" />
+            <span className="text-xs font-bold uppercase">Grid</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setViewMode("list")}
+            className={cn(
+              "rounded-xl h-9 px-4",
+              viewMode === "list"
+                ? "bg-white dark:bg-neutral-700 shadow-sm text-indigo-600 dark:text-indigo-400"
+                : "text-neutral-500 hover:text-neutral-900"
+            )}
+          >
+            <List className="w-4 h-4 mr-2" />
+            <span className="text-xs font-bold uppercase">List</span>
+          </Button>
         </div>
       </div>
 
-      {/* Main Content */}
-      {renderContent()}
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 pt-8">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-            disabled={currentPage === 1}
-            className="h-12 w-12 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 shadow-sm disabled:opacity-50"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </Button>
-
-          <div className="flex items-center gap-1.5 px-2">
-            {[...new Array(totalPages)].map((_, i) => (
-              <button
-                key={`page-${i + 1}`}
-                type="button"
-                onClick={() => setCurrentPage(i + 1)}
-                className={cn(
-                  "w-12 h-12 rounded-xl text-sm font-black transition-all",
-                  currentPage === i + 1
-                    ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200 dark:shadow-none scale-110"
-                    : "bg-white dark:bg-neutral-900 text-neutral-500 hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-neutral-100 dark:border-neutral-800 shadow-sm"
-                )}
-              >
-                {i + 1}
-              </button>
-            ))}
-          </div>
-
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-            disabled={currentPage === totalPages}
-            className="h-12 w-12 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 shadow-sm disabled:opacity-50"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </Button>
+      {/* Search Section */}
+      <div className="flex flex-col md:flex-row gap-4 items-center">
+        <div className="relative flex-1 group">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400 group-focus-within:text-indigo-500 transition-colors" />
+          <Input
+            placeholder="Search customer name or folder..."
+            className="pl-12 h-14 bg-white dark:bg-neutral-900 border-neutral-100 dark:border-neutral-800 rounded-2xl shadow-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm font-medium"
+            onChange={(e) => handleSearch(e.target.value)}
+          />
         </div>
-      )}
+      </div>
+
+      {/* Content Area */}
+      <div className="min-h-[400px]">{renderContent()}</div>
     </div>
   );
 };

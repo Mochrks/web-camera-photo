@@ -133,3 +133,45 @@ export interface LatestPhotosResponse {
   message: string;
   data: LatestPhotoItem[];
 }
+
+export interface GalleryFolderItem {
+  customerName: string;
+  folderName: string;
+  totalSessions: number;
+  thumbnailUrl: string;
+  lastActivityAt: string;
+}
+
+export interface GalleryFoldersResponse {
+  success: boolean;
+  message: string;
+  total_folders: number;
+  data: GalleryFolderItem[];
+}
+
+export interface GalleryPhotoItem {
+  id: number;
+  photoUrl: string;
+  width: number;
+  height: number;
+  fileSize: string;
+  mimeType: string;
+  displayOrder: number;
+  uploadedAt: string;
+}
+
+export interface GallerySessionItem {
+  sessionId: number;
+  sessionCode: string;
+  customerName: string;
+  folderName: string;
+  totalPhotos: number;
+  photos: GalleryPhotoItem[];
+}
+
+export interface GalleryDetailResponse {
+  success: boolean;
+  message: string;
+  total_sessions: number;
+  data: GallerySessionItem[];
+}
