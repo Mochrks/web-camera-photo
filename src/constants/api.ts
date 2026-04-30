@@ -10,4 +10,5 @@ export const SERVICE_HOSTS = {
   dashboard: process.env.NEXT_PUBLIC_DASHBOARD_SERVICE_URL,
   package: process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL,
   promo: process.env.NEXT_PUBLIC_PAYMENT_SERVICE_URL,
+  session_photo: process.env.NEXT_PUBLIC_SESSION_SERVICE_URL,
 };

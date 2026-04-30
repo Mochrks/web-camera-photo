@@ -38,3 +38,30 @@ export interface FrameListResponse {
     totalPages: number;
   };
 }
+
+export interface PackageItem {
+  id: number;
+  code: string;
+  name: string;
+  duration_minutes: number;
+  price: number;
+  description: string;
+}
+
+export interface PackageListResponse {
+  success: boolean;
+  data: PackageItem[];
+}
+
+export interface CreateSessionRequest {
+  package_id: number;
+  customer_name: string;
+}
+
+export interface CreateSessionResponse {
+  success: boolean;
+  data: {
+    id: string;
+    session_id: string;
+  };
+}

@@ -4,29 +4,36 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Package, CreditCard, User, ChevronRight, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
-import { DUMMY_PACKAGES } from "./package-hook";
+import { PackageItem } from "@/types/services/session";
 
 interface PackageUIProps {
   step: "SELECT_PACKAGE" | "PAYMENT";
   setStep: (step: "SELECT_PACKAGE" | "PAYMENT") => void;
-  selectedPkg: (typeof DUMMY_PACKAGES)[0] | null;
+  packages: PackageItem[];
+  selectedPkg: PackageItem | null;
   customerName: string;
   setCustomerName: (name: string) => void;
   isProcessing: boolean;
+  isLoading: boolean;
   formatPrice: (price: number) => string;
-  handleSelectPackage: (pkg: (typeof DUMMY_PACKAGES)[0]) => void;
+  formatDuration: (minutes: number) => string;
+  handleSelectPackage: (pkg: PackageItem) => void;
   handlePayment: () => void;
 }
 
 export const PackageUI = ({
   step,
   setStep,
+  packages,
   selectedPkg,
   customerName,
   setCustomerName,
   isProcessing,
+  isLoading,
   formatPrice,
+  formatDuration,
   handleSelectPackage,
   handlePayment,
 }: PackageUIProps) => {
@@ -67,42 +74,80 @@ export const PackageUI = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
-              {DUMMY_PACKAGES.map((pkg) => (
-                <div
-                  key={pkg.id}
-                  onClick={() => handleSelectPackage(pkg)}
-                  className={`relative cursor-pointer group rounded-3xl p-8 border backdrop-blur-md transition-all duration-300 ${
-                    pkg.popular
-                      ? "bg-indigo-600/10 border-indigo-500 shadow-[0_0_50px_rgba(99,102,241,0.2)]"
-                      : "bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10"
-                  }`}
-                >
-                  {pkg.popular && (
-                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-500 text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full">
-                      Most Popular
+            {isLoading ? (
+              <div className="flex flex-wrap justify-center gap-8 w-full max-w-6xl">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="w-full md:w-[350px] h-[440px] rounded-3xl p-8 bg-white/5 border border-white/10 flex flex-col"
+                  >
+                    <div className="flex items-center gap-3 mb-6">
+                      <Skeleton className="w-10 h-10 rounded-2xl bg-white/10" />
+                      <Skeleton className="h-4 w-24 bg-white/10" />
                     </div>
-                  )}
-
-                  <Package
-                    className={`w-10 h-10 mb-6 ${pkg.popular ? "text-indigo-400" : "text-white/70"}`}
-                  />
-                  <h3 className="text-2xl font-black mb-2">{pkg.name}</h3>
-                  <p className="text-sm text-white/50 mb-8 h-10">{pkg.description}</p>
-
-                  <div className="flex items-end gap-2 mb-8">
-                    <span className="text-3xl font-black">{formatPrice(pkg.price)}</span>
+                    <div className="space-y-4 flex-1">
+                      <Skeleton className="h-10 w-3/4 bg-white/10" />
+                      <div className="space-y-2">
+                        <Skeleton className="h-4 w-full bg-white/10" />
+                        <Skeleton className="h-4 w-2/3 bg-white/10" />
+                      </div>
+                      <Skeleton className="h-12 w-1/2 bg-white/10 mt-6" />
+                    </div>
+                    <div className="pt-6 border-t border-white/10 flex justify-between items-center">
+                      <Skeleton className="h-4 w-16 bg-white/10" />
+                      <Skeleton className="h-4 w-20 bg-white/10" />
+                    </div>
                   </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap justify-center gap-8 w-full max-w-6xl">
+                {packages.map((pkg) => {
+                  const isPopular = pkg.id === 2; // "Pro Moment" is typically ID 2 in the user's example
+                  return (
+                    <button
+                      key={pkg.id}
+                      type="button"
+                      onClick={() => handleSelectPackage(pkg)}
+                      className={`text-left relative cursor-pointer group rounded-3xl p-8 border backdrop-blur-md transition-all duration-300 w-full md:w-[350px] shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                        isPopular
+                          ? "bg-indigo-600/10 border-indigo-500 shadow-[0_0_50px_rgba(99,102,241,0.2)]"
+                          : "bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10"
+                      }`}
+                    >
+                      {isPopular && (
+                        <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-500 text-white text-[10px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full">
+                          Most Popular
+                        </div>
+                      )}
+                      <div className="flex items-center gap-3 mb-6">
+                        <Package
+                          className={`w-10 h-10 ${isPopular ? "text-indigo-400" : "text-white/70"}`}
+                        />
+                        <h4 className="text-white uppercase font-black tracking-[0.2em] text-[15px]">
+                          {pkg.code}
+                        </h4>
+                      </div>
+                      <h3 className="text-2xl font-black mb-2">{pkg.name}</h3>
+                      <p className="text-sm text-white/50 mb-8 h-10 line-clamp-2">
+                        {pkg.description || "Experience the best of photobooth magic."}
+                      </p>
 
-                  <div className="inline-flex w-full items-center justify-between text-sm font-bold uppercase tracking-widest border-t border-white/10 pt-6">
-                    <span className="text-white/60">Duration</span>
-                    <span className={pkg.popular ? "text-indigo-400" : "text-white"}>
-                      {pkg.duration}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
+                      <div className="flex items-end gap-2 mb-8">
+                        <span className="text-3xl font-black">{formatPrice(pkg.price)}</span>
+                      </div>
+
+                      <div className="inline-flex w-full items-center justify-between text-sm font-bold uppercase tracking-widest border-t border-white/10 pt-6">
+                        <span className="text-white/60">Duration</span>
+                        <span className={isPopular ? "text-indigo-400" : "text-white"}>
+                          {formatDuration(pkg.duration_minutes)}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </motion.div>
         )}
 
@@ -136,7 +181,7 @@ export const PackageUI = ({
                 </div>
                 <div className="flex justify-between items-center mb-4">
                   <span className="text-white/60 font-medium">Duration</span>
-                  <span className="font-bold">{selectedPkg.duration}</span>
+                  <span className="font-bold">{formatDuration(selectedPkg.duration_minutes)}</span>
                 </div>
                 <div className="h-px w-full bg-white/10 mb-4" />
                 <div className="flex justify-between items-center">
