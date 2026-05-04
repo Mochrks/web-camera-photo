@@ -56,6 +56,7 @@ export interface PackageListResponse {
 export interface CreateSessionRequest {
   package_id: number;
   customer_name: string;
+  promo_code?: string;
 }
 
 export interface CreateSessionResponse {

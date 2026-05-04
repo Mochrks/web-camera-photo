@@ -144,6 +144,10 @@ const endpoint: Record<string, any> = {
     },
   },
   session_photo: {
+    getByCode: {
+      method: "get",
+      url: "/promos/:code",
+    },
     packages: {
       method: "get",
       url: "/packages/list",

@@ -12,6 +12,7 @@ export const usePackage = () => {
   const [customerName, setCustomerName] = useState("");
   const [voucherCode, setVoucherCode] = useState("");
   const [discountAmount, setDiscountAmount] = useState(0);
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
   const [isVoucherApplied, setIsVoucherApplied] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -24,9 +25,9 @@ export const usePackage = () => {
         if (response.success) {
           setPackages(response.data);
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error("Failed to fetch packages:", error);
-        toast.error("Failed to load packages. Please check your connection.");
+        toast.error(error?.message || "Failed to load packages. Please check your connection.");
       } finally {
         setIsLoading(false);
       }
@@ -48,23 +49,37 @@ export const usePackage = () => {
     setStep("PAYMENT");
   };
 
-  const handleApplyVoucher = () => {
-    if (!voucherCode) return;
+  const handleApplyVoucher = async () => {
+    if (!voucherCode || !selectedPkg) return;
 
-    // Dummy Voucher Logic
-    if (voucherCode.toUpperCase() === "PHOTO10") {
-      setDiscountAmount(10000);
-      setIsVoucherApplied(true);
-      toast.success("Voucher Applied! Discount Rp 10.000");
-    } else if (voucherCode.toUpperCase() === "PROMO50") {
-      const discount = selectedPkg ? selectedPkg.price * 0.5 : 0;
-      setDiscountAmount(discount);
-      setIsVoucherApplied(true);
-      toast.success("Voucher Applied! 50% Discount");
-    } else {
+    try {
+      const response = await sessionService.session_photo.getByCode(voucherCode);
+
+      console.log("response", response);
+
+      if (response.data && response.data.is_active) {
+        const promo = response.data;
+        let discount = 0;
+
+        if (promo.discount_type === "PERCENTAGE") {
+          discount = (selectedPkg.price * Number(promo.discount_value)) / 100;
+        } else {
+          discount = Number(promo.discount_value);
+        }
+
+        setDiscountAmount(discount);
+        setAppliedPromoCode(promo.code);
+        setIsVoucherApplied(true);
+        toast.success(`Voucher Applied! Discount Rp ${discount.toLocaleString("id-ID")}`);
+      } else {
+        throw new Error("Promo not found or inactive");
+      }
+    } catch (error: any) {
+      console.error("Voucher application failed:", error);
       setDiscountAmount(0);
+      setAppliedPromoCode(null);
       setIsVoucherApplied(false);
-      toast.error("Invalid voucher code");
+      toast.error(error?.message || "Invalid or expired voucher code");
     }
   };
 
@@ -73,10 +88,10 @@ export const usePackage = () => {
     setIsProcessing(true);
 
     try {
-      // In a real app, you'd send voucherCode to the API
       const response = await sessionService.session_photo.create({
         package_id: selectedPkg.id,
         customer_name: customerName,
+        promo_code: voucherCode || undefined,
       });
 
       if (response.success) {
@@ -89,11 +104,11 @@ export const usePackage = () => {
           durationSeconds
         );
       } else {
-        toast.error("Failed to create session. Please try again.");
+        toast.error(response.message || "Failed to create session. Please try again.");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Payment integration failed:", error);
-      toast.error("Connection error. The service might be down.");
+      toast.error(error?.message || "Connection error. The service might be down.");
     } finally {
       setIsProcessing(false);
     }
