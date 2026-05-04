@@ -1,6 +1,7 @@
 import { API } from "@/helpers/api";
 import { FilterItem } from "@/types/components/filter";
 import { GenericResponse } from "@/types/services/auth";
+import { PromoDetailResponse } from "@/types/services/payment";
 import {
   FilterListRequest,
   FilterListResponse,
@@ -103,6 +104,12 @@ export const sessionService = {
     galleryDetail: async (customerName: string): Promise<GalleryDetailResponse> => {
       const response = await API("session_photo.galleryDetail", {
         query: { customerName },
+      });
+      return response.data;
+    },
+    getByCode: async (code: string): Promise<PromoDetailResponse> => {
+      const response = await API("session_photo.getByCode", {
+        query: { code },
       });
       return response.data;
     },
