@@ -53,6 +53,7 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
     activities,
     unreadCount,
     markAllAsRead,
+    isSystemOnline,
   } = useCMS();
 
   const pathname = usePathname();
@@ -121,9 +122,14 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
 
           <div className="mt-auto p-8 border-t border-neutral-100 dark:border-neutral-800 space-y-4">
             <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/50">
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <div
+                className={cn(
+                  "w-2 h-2 rounded-full animate-pulse",
+                  isSystemOnline ? "bg-green-500" : "bg-rose-500"
+                )}
+              />
               <span className="text-xs font-medium text-neutral-500 uppercase tracking-widest">
-                System Online
+                System {isSystemOnline ? "Online" : "Offline"}
               </span>
             </div>
 
