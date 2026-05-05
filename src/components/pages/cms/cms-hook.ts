@@ -145,6 +145,31 @@ export const useCMS = () => {
     activate();
   }, [activate, COUNTDOWN_TIME]);
 
+  const [isSystemOnline, setIsSystemOnline] = useState(true);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setIsSystemOnline(navigator.onLine);
+    }
+
+    const handleOnline = () => setIsSystemOnline(true);
+    const handleOffline = () => setIsSystemOnline(false);
+    const handleApiOnline = () => setIsSystemOnline(true);
+    const handleApiOffline = () => setIsSystemOnline(false);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    window.addEventListener("api-online", handleApiOnline);
+    window.addEventListener("api-offline", handleApiOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+      window.removeEventListener("api-online", handleApiOnline);
+      window.removeEventListener("api-offline", handleApiOffline);
+    };
+  }, []);
+
   return {
     user,
     isClient,
@@ -158,5 +183,6 @@ export const useCMS = () => {
     activities,
     markAllAsRead,
     unreadCount: activities.filter((a) => !a.isRead).length,
+    isSystemOnline,
   };
 };
