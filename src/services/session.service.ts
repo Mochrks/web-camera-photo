@@ -30,6 +30,11 @@ export const sessionService = {
       return response.data;
     },
 
+    all: async (): Promise<any> => {
+      const response = await API("filters.all");
+      return response.data;
+    },
+
     create: async (payload: Partial<FilterItem>): Promise<GenericResponse> => {
       const response = await API("filters.create", {
         data: payload,
@@ -80,9 +85,14 @@ export const sessionService = {
       });
       return response.data;
     },
-    uploadPhotos: async (id: string, formData: FormData): Promise<GenericResponse> => {
+    uploadPhotos: async (
+      id: string,
+      frameId: string | number,
+      filterId: string | number,
+      formData: FormData
+    ): Promise<GenericResponse> => {
       const response = await API("session_photo.uploadPhotos", {
-        query: { id },
+        query: { id, frameId, filterId },
         data: formData,
       });
       return response.data;

@@ -20,6 +20,7 @@ interface CaptureUIProps {
   setShowCamera: (show: boolean) => void;
   capturedImages: string[];
   finalImage: string | null;
+  originalFinalImage: string | null;
   setFinalImage: (img: string | null) => void;
   isEditing: boolean;
   setIsEditing: (edit: boolean) => void;
@@ -31,6 +32,7 @@ interface CaptureUIProps {
   handleRetake: () => void;
   handleRetakeSpecific: (index: number) => void;
   handleFinish: () => void;
+  handleEditorSave: (filteredImageUrl: string, filterId?: number) => void;
   handlePrint: () => void;
   handleDownload: () => void;
   handleDownloadGif: () => void;
@@ -56,6 +58,7 @@ export const CaptureUI = ({
   setShowCamera,
   capturedImages,
   finalImage,
+  originalFinalImage,
   setFinalImage,
   isEditing,
   setIsEditing,
@@ -67,6 +70,7 @@ export const CaptureUI = ({
   handleRetake,
   handleRetakeSpecific,
   handleFinish,
+  handleEditorSave,
   handlePrint,
   handleDownload,
   handleDownloadGif,
@@ -307,13 +311,10 @@ export const CaptureUI = ({
           </div>
         )}
 
-        {isEditing && finalImage && (
+        {isEditing && originalFinalImage && (
           <AdvancedEditor
-            image={finalImage}
-            onSave={(filtered) => {
-              setFinalImage(filtered);
-              setIsEditing(false);
-            }}
+            image={originalFinalImage}
+            onSave={handleEditorSave}
             onCancel={() => setIsEditing(false)}
           />
         )}

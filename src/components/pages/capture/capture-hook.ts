@@ -16,6 +16,7 @@ export const useCapture = () => {
   const [isFinished, setIsFinished] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [retakeIndex, setRetakeIndex] = useState<number | null>(null);
+  const [originalFinalImage, setOriginalFinalImage] = useState<string | null>(null);
   const confettiRef = useRef<ConfettiRef>(null);
   const router = useRouter();
 
@@ -69,12 +70,14 @@ export const useCapture = () => {
 
   const handleLayoutSave = useCallback((dataUrl: string) => {
     setFinalImage(dataUrl);
+    setOriginalFinalImage(dataUrl);
   }, []);
 
   const handleStartOver = useCallback(() => {
     setSelectedLayout(null);
     setCapturedImages([]);
     setFinalImage(null);
+    setOriginalFinalImage(null);
     setShowCamera(false);
     setRetakeIndex(null);
     setIsFinished(false);
@@ -83,6 +86,7 @@ export const useCapture = () => {
   const handleRetake = useCallback(() => {
     setCapturedImages([]);
     setFinalImage(null);
+    setOriginalFinalImage(null);
     setShowCamera(true);
     setRetakeIndex(null);
   }, []);
@@ -91,6 +95,7 @@ export const useCapture = () => {
     setRetakeIndex(index);
     setShowCamera(true);
     setFinalImage(null);
+    setOriginalFinalImage(null);
     setIsFinished(false);
   }, []);
 
@@ -132,7 +137,28 @@ export const useCapture = () => {
         formData.append("photos", frameBlob, `frame_result.jpg`);
       }
 
-      const response = await sessionService.session_photo.uploadPhotos(sessionId, formData);
+      // Retrieve selectedFilter ID and selectedLayout (frame ID)
+      let filterId = 1;
+      try {
+        const storedFilter = localStorage.getItem("selectedFilter");
+        if (storedFilter) {
+          const parsed = JSON.parse(storedFilter);
+          if (parsed && typeof parsed.id !== "undefined") {
+            filterId = parsed.id;
+          }
+        }
+      } catch (e) {
+        console.error("Failed to parse selectedFilter from localStorage", e);
+      }
+
+      const frameId = selectedLayout ?? 1;
+
+      const response = await sessionService.session_photo.uploadPhotos(
+        sessionId,
+        frameId,
+        filterId,
+        formData
+      );
 
       if (response.success) {
         setIsFinished(true);
@@ -142,6 +168,62 @@ export const useCapture = () => {
       }
     } catch (error) {
       console.error("Upload failed:", error);
+      toast.error("Upload error. Please check your connection.");
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleEditorSave = async (filteredImageUrl: string, filterId?: number) => {
+    if (!sessionId) {
+      toast.error("Session ID is missing.");
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      const formData = new FormData();
+
+      // 1. Append captured individual images
+      capturedImages.forEach((img, index) => {
+        const blob = dataURLtoBlob(img);
+        if (blob) {
+          formData.append("photos", blob, `photo_${index + 1}.jpg`);
+        }
+      });
+
+      // 2. Append the new filtered layout image
+      const frameBlob = dataURLtoBlob(filteredImageUrl);
+      if (frameBlob) {
+        formData.append("photos", frameBlob, `frame_result.jpg`);
+      }
+
+      // If no filterId is passed or it is undefined, fallback to standard or stored filter ID
+      const resolvedFilterId = filterId ?? 8;
+      const frameId = selectedLayout ?? 1;
+
+      console.log("📸 Editor Save - Uploading photos with:", {
+        sessionId,
+        frameId,
+        filterId: resolvedFilterId,
+      });
+
+      const response = await sessionService.session_photo.uploadPhotos(
+        sessionId,
+        frameId,
+        resolvedFilterId,
+        formData
+      );
+
+      if (response.success) {
+        setFinalImage(filteredImageUrl);
+        setIsEditing(false);
+        toast.success("Photos updated successfully!");
+      } else {
+        toast.error("Failed to update photos. Please try again.");
+      }
+    } catch (error) {
+      console.error("Editor upload failed:", error);
       toast.error("Upload error. Please check your connection.");
     } finally {
       setIsUploading(false);
@@ -231,6 +313,7 @@ export const useCapture = () => {
     handleRetake,
     handleRetakeSpecific,
     handleFinish,
+    handleEditorSave,
     handlePrint,
     handleDownload,
     handleDownloadGif,
@@ -240,5 +323,6 @@ export const useCapture = () => {
     isFinished,
     isUploading,
     retakeIndex,
+    originalFinalImage,
   };
 };

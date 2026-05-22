@@ -1,16 +1,19 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import {
   TabType,
   AdjustmentCategory,
   AdvancedEditorProps,
+  FilterPreset,
 } from "@/types/components/advanced-editor";
 import { PRESETS, ADJUSTMENTS } from "./advanced-editor-constants";
+import { sessionService } from "@/services/session.service";
 
 export const useAdvancedEditor = ({ image, onSave, onCancel }: AdvancedEditorProps) => {
   const [activeTab, setActiveTab] = useState<TabType>("filter");
   const [activeCategory, setActiveCategory] = useState<AdjustmentCategory>("light");
   const [activeAdjustment, setActiveAdjustment] = useState<string>("exposure");
   const [selectedPreset, setSelectedPreset] = useState<string>("original");
+  const [presets, setPresets] = useState<FilterPreset[]>(PRESETS);
 
   const [values, setValues] = useState<Record<string, number>>(() => {
     const initial: Record<string, number> = {};
@@ -25,8 +28,66 @@ export const useAdvancedEditor = ({ image, onSave, onCancel }: AdvancedEditorPro
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // Fetch filters dynamically from CMS / Database
+  useEffect(() => {
+    let isMounted = true;
+    const fetchFilters = async () => {
+      try {
+        const res = await sessionService.filters.all();
+        if (res && res.success && Array.isArray(res.data) && isMounted) {
+          const dbFilters = res.data;
+          const mappedPresets = dbFilters.map((f: any) => {
+            const presetNameLower = f.name.toLowerCase();
+            const standardPreset = PRESETS.find((p) => p.name.toLowerCase() === presetNameLower);
+
+            if (standardPreset) {
+              return {
+                id: standardPreset.id,
+                name: f.name,
+                filter: standardPreset.filter,
+                dbId: f.id,
+              };
+            }
+
+            // Fallback formula for custom filters created in CMS
+            const b = f.brightness * 2;
+            const c = f.contrast * 2;
+            const s = f.saturation * 2;
+            const h = f.hue;
+            const dynamicFilter = `brightness(${b}%) contrast(${c}%) saturate(${s}%) hue-rotate(${h}deg)`;
+
+            return {
+              id: `db-${f.id}`,
+              name: f.name,
+              filter: dynamicFilter,
+              dbId: f.id,
+            };
+          });
+
+          if (mappedPresets.length > 0) {
+            setPresets(mappedPresets);
+            // Default to first original preset or first available
+            const originalPreset = mappedPresets.find((p: any) => p.id === "original");
+            if (originalPreset) {
+              setSelectedPreset(originalPreset.id);
+            } else {
+              setSelectedPreset(mappedPresets[0].id);
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Failed to load filters from CMS DB:", error);
+      }
+    };
+
+    fetchFilters();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const getFilterString = useCallback(() => {
-    const preset = PRESETS.find((p) => p.id === selectedPreset);
+    const preset = presets.find((p) => p.id === selectedPreset);
     const presetFilter = preset?.filter || "";
 
     const b = 100 + values.brightness + values.exposure * 0.5;
@@ -42,7 +103,7 @@ export const useAdvancedEditor = ({ image, onSave, onCancel }: AdvancedEditorPro
         `;
 
     return `${presetFilter} ${adjustmentFilter}`;
-  }, [values, selectedPreset]);
+  }, [values, selectedPreset, presets]);
 
   const handleSave = async () => {
     if (!canvasRef.current) return;
@@ -79,7 +140,8 @@ export const useAdvancedEditor = ({ image, onSave, onCancel }: AdvancedEditorPro
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    onSave(canvas.toDataURL("image/jpeg", 0.95));
+    const currentPreset = presets.find((p) => p.id === selectedPreset);
+    await onSave(canvas.toDataURL("image/jpeg", 0.95), currentPreset?.dbId);
     setIsProcessing(false);
   };
 
@@ -98,5 +160,6 @@ export const useAdvancedEditor = ({ image, onSave, onCancel }: AdvancedEditorPro
     isProcessing,
     getFilterString,
     handleSave,
+    presets,
   };
 };

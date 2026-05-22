@@ -54,6 +54,10 @@ const endpoint: Record<string, any> = {
       method: "post",
       url: "/filters/list",
     },
+    all: {
+      method: "get",
+      url: "/filters/all",
+    },
     create: {
       method: "post",
       url: "/filters/create",
@@ -158,7 +162,7 @@ const endpoint: Record<string, any> = {
     },
     uploadPhotos: {
       method: "post",
-      url: "/sessions/:id/upload-photos",
+      url: "/sessions/:id/:frameId/:filterId/upload-photos",
     },
     list: {
       method: "post",

@@ -2,7 +2,7 @@ import { LucideIcon } from "lucide-react";
 
 export interface AdvancedEditorProps {
   image: string;
-  onSave: (filteredImageUrl: string) => void;
+  onSave: (filteredImageUrl: string, filterId?: number) => void;
   onCancel: () => void;
 }
 
@@ -13,6 +13,7 @@ export interface FilterPreset {
   id: string;
   name: string;
   filter: string;
+  dbId?: number;
 }
 
 export interface AdjustmentItem {

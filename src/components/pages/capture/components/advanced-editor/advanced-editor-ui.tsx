@@ -9,6 +9,7 @@ import {
   TabType,
   AdjustmentCategory,
   AdvancedEditorProps,
+  FilterPreset,
 } from "@/types/components/advanced-editor";
 import { PRESETS, ADJUSTMENTS } from "./advanced-editor-constants";
 import { RefObject } from "react";
@@ -28,6 +29,7 @@ interface AdvancedEditorUIProps extends AdvancedEditorProps {
   isProcessing: boolean;
   getFilterString: () => string;
   handleSave: () => void;
+  presets: FilterPreset[];
 }
 
 export const AdvancedEditorUI = ({
@@ -47,6 +49,7 @@ export const AdvancedEditorUI = ({
   isProcessing,
   getFilterString,
   handleSave,
+  presets,
 }: AdvancedEditorUIProps) => {
   return (
     <div className="fixed inset-0 z-[200] bg-black flex flex-col font-sans select-none overflow-hidden">
@@ -240,7 +243,7 @@ export const AdvancedEditorUI = ({
                 className="space-y-6"
               >
                 <div className="flex md:grid md:grid-cols-2 md:overflow-visible flex-row overflow-x-auto no-scrollbar gap-4 pb-4 -mx-2 px-2 md:mx-0 md:px-0">
-                  {PRESETS.map((preset) => (
+                  {presets.map((preset) => (
                     <button
                       key={preset.id}
                       onClick={() => setSelectedPreset(preset.id)}
