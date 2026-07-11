@@ -306,7 +306,7 @@ export function DataTable<T extends { id: string | number }>({
             <Button
               type="button"
               onClick={actionButton.onClick}
-              className="h-10 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none gap-2 font-bold transition-all active:scale-95"
+              className="h-10 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl gap-2 font-bold transition-all active:scale-95"
             >
               {actionButton.icon || <Plus className="w-4 h-4" />}
               {actionButton.label}

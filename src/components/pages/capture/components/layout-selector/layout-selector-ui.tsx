@@ -59,7 +59,7 @@ const LayoutPreview = ({ id, count }: { id: number; count: number }) => {
         );
       case 7: // Korean Photoism
         return (
-          <div className="flex flex-col gap-1.5 w-full h-full p-4 bg-gradient-to-b from-orange-100/20 to-blue-100/20">
+          <div className="flex flex-col gap-1.5 w-full h-full p-4 bg-orange-100/20">
             {[...Array(count)].map((_, i) => (
               <div key={i} className="flex-1 bg-white/40 rounded-sm" />
             ))}
@@ -69,10 +69,7 @@ const LayoutPreview = ({ id, count }: { id: number; count: number }) => {
         return (
           <div className="flex gap-2 w-full h-full p-4 bg-slate-800/40">
             {[...Array(count)].map((_, i) => (
-              <div
-                key={i}
-                className="flex-1 bg-white/5 rounded-sm border border-cyan-400/30 shadow-[0_0_10px_rgba(34,211,238,0.2)]"
-              />
+              <div key={i} className="flex-1 bg-white/5 rounded-sm border border-cyan-400/30" />
             ))}
           </div>
         );
@@ -118,7 +115,7 @@ const LayoutPreview = ({ id, count }: { id: number; count: number }) => {
       case 30: // Cyberpunk
         return (
           <div className="flex flex-col gap-2 w-full h-full p-4 bg-black/90 border border-pink-500/50 relative overflow-hidden">
-            <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.5)_50%)] bg-[length:100%_4px]" />
+            <div className="absolute inset-0 bg-black/20" />
             {[...Array(count)].map((_, i) => (
               <div
                 key={i}
@@ -141,7 +138,7 @@ const LayoutPreview = ({ id, count }: { id: number; count: number }) => {
   return (
     <div className="h-full w-full relative group-hover:scale-105 transition-transform duration-500">
       {renderSkeleton()}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity" />
     </div>
   );
 };
@@ -186,9 +183,6 @@ export const LayoutSelectorUI = ({ onSelect, layouts }: LayoutSelectorUIProps) =
               <div className="absolute top-4 right-4 px-2 py-1 rounded-lg bg-indigo-600/90 text-[8px] font-black text-white uppercase tracking-widest shadow-lg transform rotate-2">
                 {layout.count} SHOTS
               </div>
-
-              {/* Decorative Glow */}
-              <div className="absolute -bottom-10 -right-10 w-24 h-24 bg-indigo-600/20 blur-[30px] rounded-full group-hover:bg-indigo-500/40 transition-colors" />
             </div>
 
             <div className="space-y-1">

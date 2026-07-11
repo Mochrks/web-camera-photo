@@ -46,46 +46,63 @@ export function LandingCover({ onStart }: Readonly<LandingCoverProps>) {
   return (
     <div className="relative h-screen w-full bg-black overflow-hidden selection:bg-indigo-500/30">
       {/* Animated Background */}
-      <div className="absolute inset-0 z-0 opacity-80 pointer-events-none overflow-hidden">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 h-full scale-125 -rotate-6 translate-y-[-5%]">
-          <ScrollingColumn images={images.slice(0, Math.ceil(images.length / 6))} duration={30} />
-          <ScrollingColumn
-            images={images.slice(Math.ceil(images.length / 6), Math.ceil(images.length / 6) * 2)}
-            duration={35}
-            reverse
-          />
-          <ScrollingColumn
-            images={images.slice(
-              Math.ceil(images.length / 6) * 2,
-              Math.ceil(images.length / 6) * 3
-            )}
-            duration={32}
-          />
-          <ScrollingColumn
-            images={images.slice(
-              Math.ceil(images.length / 6) * 3,
-              Math.ceil(images.length / 6) * 4
-            )}
-            duration={38}
-            reverse
-          />
-          <ScrollingColumn
-            images={images.slice(
-              Math.ceil(images.length / 6) * 4,
-              Math.ceil(images.length / 6) * 5
-            )}
-            duration={34}
-          />
-          <ScrollingColumn
-            images={images.slice(Math.ceil(images.length / 6) * 5)}
-            duration={31}
-            reverse
-          />
+      {isLoading ? (
+        <div className="absolute inset-0 z-0 opacity-80 overflow-hidden pointer-events-none">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 h-full scale-125 -rotate-6 translate-y-[-5%] p-4">
+            {Array.from({ length: 6 }).map((_, colIndex) => (
+              <div key={colIndex} className="flex flex-col gap-4 py-4">
+                {Array.from({ length: 4 }).map((_, rowIndex) => (
+                  <div
+                    key={rowIndex}
+                    className="w-full aspect-[3/4] rounded-2xl bg-white/20 animate-pulse border border-white/10"
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="absolute inset-0 z-0 opacity-80 pointer-events-none overflow-hidden">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 h-full scale-125 -rotate-6 translate-y-[-5%]">
+            <ScrollingColumn images={images.slice(0, Math.ceil(images.length / 6))} duration={30} />
+            <ScrollingColumn
+              images={images.slice(Math.ceil(images.length / 6), Math.ceil(images.length / 6) * 2)}
+              duration={35}
+              reverse
+            />
+            <ScrollingColumn
+              images={images.slice(
+                Math.ceil(images.length / 6) * 2,
+                Math.ceil(images.length / 6) * 3
+              )}
+              duration={32}
+            />
+            <ScrollingColumn
+              images={images.slice(
+                Math.ceil(images.length / 6) * 3,
+                Math.ceil(images.length / 6) * 4
+              )}
+              duration={38}
+              reverse
+            />
+            <ScrollingColumn
+              images={images.slice(
+                Math.ceil(images.length / 6) * 4,
+                Math.ceil(images.length / 6) * 5
+              )}
+              duration={34}
+            />
+            <ScrollingColumn
+              images={images.slice(Math.ceil(images.length / 6) * 5)}
+              duration={31}
+              reverse
+            />
+          </div>
+        </div>
+      )}
 
       {/* Dark Overlays for depth */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/80 via-black/20 to-black/80 pointer-events-none" />
+      <div className="absolute inset-0 z-10 bg-black/60 pointer-events-none" />
       <div className="absolute inset-0 z-10 bg-black/20 pointer-events-none" />
 
       <div className="relative z-50 h-full w-full max-w-7xl mx-auto px-6 flex flex-col items-center justify-center text-center">
@@ -110,14 +127,10 @@ export function LandingCover({ onStart }: Readonly<LandingCoverProps>) {
           transition={{ duration: 0.8 }}
           className="mb-6 relative"
         >
-          <h1 className="text-6xl md:text-8xl lg:text-9xl font-black text-white tracking-tighter leading-[0.95] italic uppercase drop-shadow-2xl">
+          <h1 className="text-6xl md:text-8xl lg:text-9xl font-black text-white tracking-tighter leading-[0.95] italic uppercase drop-shadow-xl">
             REDEFINE <br />
             MOMENTS
           </h1>
-
-          {/* Ambient Glow */}
-          <div className="absolute -top-20 -left-20 w-80 h-80 bg-indigo-600/20 rounded-full blur-[120px] -z-10 animate-pulse" />
-          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-purple-600/10 rounded-full blur-[120px] -z-10 animate-pulse" />
         </motion.div>
 
         {/* Subtext */}
@@ -144,7 +157,7 @@ export function LandingCover({ onStart }: Readonly<LandingCoverProps>) {
             size="lg"
             onClick={onStart}
             disabled={isLoading}
-            className="group relative h-20 px-12 text-xl font-black bg-white text-black hover:bg-indigo-500 hover:text-white transition-all duration-500 rounded-full flex items-center gap-4 border-none shadow-[0_20px_80px_rgba(255,255,255,0.15)] active:scale-95 disabled:opacity-50"
+            className="group relative h-20 px-12 text-xl font-black bg-white text-black hover:bg-indigo-500 hover:text-white transition-all duration-500 rounded-full flex items-center gap-4 border-none active:scale-95 disabled:opacity-50"
           >
             <Camera className="w-6 h-6 group-hover:rotate-12 transition-transform" />
             {isLoading ? "LOADING..." : "LAUNCH STUDIO"}

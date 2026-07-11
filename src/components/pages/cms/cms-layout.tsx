@@ -1,18 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import {
-  Bell,
-  BellOff,
-  Search,
-  Sparkles,
-  LogOut,
-  ChevronRight,
-  Menu,
-  UserCircle,
-} from "lucide-react";
+import { Bell, BellOff, Sparkles, LogOut, ChevronRight, Menu, UserCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { APP_NAME, APP_FULL_VERSION } from "@/utils/version";
@@ -58,6 +50,7 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
 
   const pathname = usePathname();
   const router = useRouter();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   if (!isClient) return null;
 
@@ -75,7 +68,7 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
         <div className="flex flex-col h-full">
           <div className="p-8">
             <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200 dark:shadow-none">
+              <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center">
                 <Sparkles className="text-white w-6 h-6" />
               </div>
               <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-neutral-900 to-neutral-600 dark:from-white dark:to-neutral-400">
@@ -152,13 +145,6 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
             >
               <Menu className="w-6 h-6" />
             </Button>
-            <div className="relative hidden md:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 w-4 h-4" />
-              <Input
-                placeholder="Search everything..."
-                className="pl-10 w-80 bg-neutral-50 dark:bg-neutral-800 border-none rounded-xl focus-visible:ring-indigo-500"
-              />
-            </div>
           </div>
 
           <div className="flex items-center gap-3">
@@ -307,7 +293,7 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className="gap-2 cursor-pointer py-2 text-red-500 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-500/10"
-                    onClick={handleLogout}
+                    onClick={() => setShowLogoutConfirm(true)}
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Sign Out</span>
@@ -349,6 +335,38 @@ export default function CMSLayout({ children }: Readonly<{ children: React.React
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
+
+      {/* Logout Confirmation Modal */}
+      <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
+        <AlertDialogContent className="rounded-3xl border-none shadow-2xl dark:bg-neutral-900">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl font-bold dark:text-white">
+              Confirm Logout
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-neutral-500 dark:text-neutral-400">
+              Are you sure you want to sign out? You will be logged out of your current session and
+              need to enter your password again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <Button
+              onClick={() => setShowLogoutConfirm(false)}
+              className="rounded-xl border-none bg-neutral-100 font-bold text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-colors"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                setShowLogoutConfirm(false);
+                handleLogout();
+              }}
+              className="rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition-all active:scale-95"
+            >
+              Confirm Logout
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Idle Timeout Modal */}
       <AlertDialog open={showIdleModal}>

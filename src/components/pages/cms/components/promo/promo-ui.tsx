@@ -297,7 +297,7 @@ export function PromoUI({
           <Button
             onClick={handleSavePromo}
             disabled={isSaving}
-            className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl shadow-xl shadow-indigo-200 dark:shadow-none gap-2 font-bold transition-all active:scale-95 disabled:opacity-50"
+            className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl gap-2 font-bold transition-all active:scale-95 disabled:opacity-50"
           >
             {renderSubmitButtonContent()}
           </Button>

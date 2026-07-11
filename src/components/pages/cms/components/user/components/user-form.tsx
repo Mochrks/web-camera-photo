@@ -221,7 +221,7 @@ export function UserForm({ form, onSubmit, isSubmitting, editingUser }: UserForm
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full h-10 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none gap-2 font-bold transition-all active:scale-95"
+          className="w-full h-10 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl gap-2 font-bold transition-all active:scale-95"
         >
           {submitButtonContent}
         </Button>

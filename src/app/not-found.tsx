@@ -5,7 +5,7 @@ import { Sparkles, Home, ArrowLeft } from "lucide-react";
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 flex flex-col items-center justify-center p-4">
-      <div className="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-200 dark:shadow-none mb-8">
+      <div className="w-16 h-16 bg-indigo-600 rounded-2xl flex items-center justify-center mb-8">
         <Sparkles className="text-white w-8 h-8" />
       </div>
       <h1 className="text-8xl font-black text-neutral-900 dark:text-white mb-4 tracking-tighter">
@@ -32,7 +32,7 @@ export default function NotFound() {
         </Button>
         <Button
           asChild
-          className="rounded-xl h-12 px-6 bg-indigo-600 hover:bg-indigo-700 text-white gap-2 shadow-lg shadow-indigo-200 dark:shadow-none transition-all active:scale-95"
+          className="rounded-xl h-12 px-6 bg-indigo-600 hover:bg-indigo-700 text-white gap-2 transition-all active:scale-95"
         >
           <Link href="/">
             <Home className="w-4 h-4" />

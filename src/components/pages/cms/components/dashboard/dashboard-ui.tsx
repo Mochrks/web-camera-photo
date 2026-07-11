@@ -124,7 +124,7 @@ export const DashboardUI = ({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl h-10 px-4 shadow-lg shadow-indigo-200 dark:shadow-none font-bold">
+          <Button className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl h-10 px-4 font-bold">
             Export Report
           </Button>
         </div>
@@ -319,7 +319,7 @@ export const DashboardUI = ({
           </Card>
 
           <motion.div variants={fadeInUp} initial="initial" animate="animate">
-            <Card className="border-none shadow-xl bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl overflow-hidden p-6 text-white">
+            <Card className="border-none shadow-sm bg-indigo-600 rounded-3xl overflow-hidden p-6 text-white">
               <div className="flex items-start justify-between mb-6">
                 <div className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-2xl flex items-center justify-center">
                   <LayoutGrid className="w-6 h-6" />

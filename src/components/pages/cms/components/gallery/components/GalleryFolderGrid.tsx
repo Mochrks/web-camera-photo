@@ -23,7 +23,7 @@ export const GalleryFolderGrid = ({ sessions, handleOpenSession }: GalleryFolder
             transition={{ duration: 0.2, delay: index * 0.03 }}
             key={session.customerName + index}
             onClick={() => handleOpenSession(session)}
-            className="group p-6 bg-white dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 rounded-[2.5rem] shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 hover:border-indigo-100 dark:hover:border-indigo-900/50 transition-all duration-300 cursor-pointer"
+            className="group p-6 bg-white dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 rounded-[2.5rem] shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer"
           >
             <div className="flex flex-col gap-6">
               <div className="flex items-center justify-between">

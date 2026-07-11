@@ -115,7 +115,7 @@ export const CTASectionUI = (props: CTASectionUIProps) => {
                 href="https://github.com/Mochrks"
                 className="text-indigo-500 hover:text-white transition-colors"
               >
-                CRAFTED BY @MOCHRKS
+                PRODUCT OF @MOCHRKS
               </a>
             </div>
           </div>

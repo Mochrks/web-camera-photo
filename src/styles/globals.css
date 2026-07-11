@@ -18,57 +18,58 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+    --background: 0.98 0.006 296.219;
+    --foreground: 0 0 0;
+    --muted: 0.895 0.006 296.201;
+    --muted-foreground: 0.454 0.04 294.686;
+    --popover: 0.98 0.006 296.219;
+    --popover-foreground: 0 0 0;
+    --card: 0.97 0.009 296.161;
+    --card-foreground: 0 0 0;
+    --border: 0.928 0.006 264.531;
+    --input: 0.928 0.006 264.531;
+    --primary: 0.513 0.264 281.703;
+    --primary-foreground: 0.975 0.012 296.098;
+    --secondary: 0.913 0.004 296.254;
+    --secondary-foreground: 0.399 0.012 295.761;
+    --accent: 0.849 0.015 296.001;
+    --accent-foreground: 0.323 0.024 294.959;
+    --destructive: 0.619 0.242 11.329;
+    --destructive-foreground: 1 0 180;
+    --ring: 0.513 0.264 281.703;
+    --chart-1: 0.513 0.264 281.703;
+    --chart-2: 0.913 0.004 296.254;
+    --chart-3: 0.849 0.015 296.001;
+    --chart-4: 0.937 0.003 296.277;
+    --chart-5: 0.511 0.27 280.985;
   }
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --radius: 0.5rem;
+    --background: 0.117 0.018 295.75;
+    --foreground: 0.981 0.004 296.252;
+    --muted: 0.242 0.009 295.659;
+    --muted-foreground: 0.68 0.036 295.353;
+    --popover: 0.117 0.018 295.75;
+    --popover-foreground: 0.981 0.004 296.252;
+    --card: 0.13 0.021 294.974;
+    --card-foreground: 0.991 0.002 296.292;
+    --border: 0.278 0.03 256.848;
+    --input: 0.278 0.03 256.848;
+    --primary: 0.513 0.264 281.703;
+    --primary-foreground: 0.975 0.012 296.098;
+    --secondary: 0.199 0.006 295.741;
+    --secondary-foreground: 0.745 0.016 295.941;
+    --accent: 0.246 0.018 295.001;
+    --accent-foreground: 0.779 0.025 295.754;
+    --destructive: 0.619 0.242 11.329;
+    --destructive-foreground: 1 0 180;
+    --ring: 0.513 0.264 281.703;
+    --chart-1: 0.513 0.264 281.703;
+    --chart-2: 0.199 0.006 295.741;
+    --chart-3: 0.246 0.018 295.001;
+    --chart-4: 0.231 0.008 295.676;
+    --chart-5: 0.511 0.27 280.985;
   }
 }
 
@@ -124,15 +125,30 @@
   }
 }
 
-/* Fix browser autofill colors in dark mode */
+/* Fix browser autofill colors */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
   -webkit-background-clip: text;
-  -webkit-text-fill-color: #ffffff !important;
   transition: background-color 5000s ease-in-out 0s;
+  box-shadow: inset 0 0 20px 20px rgba(0, 0, 0, 0.05) !important;
+}
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
   box-shadow: inset 0 0 20px 20px rgba(255, 255, 255, 0.05) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) input:-webkit-autofill,
+  :root:not(.light) input:-webkit-autofill:hover,
+  :root:not(.light) input:-webkit-autofill:focus,
+  :root:not(.light) input:-webkit-autofill:active {
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: inset 0 0 20px 20px rgba(255, 255, 255, 0.05) !important;
+  }
 }
 
 /* Hide browser default password reveal and clear buttons */

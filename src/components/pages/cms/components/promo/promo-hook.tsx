@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { Promo, PromoFormValues } from "@/types/components/promo";
 import { DataTableColumn } from "@/components/shared/data-table";
 import { Ticket, Percent, Image as ImageIcon, Edit2, Power } from "lucide-react";
@@ -43,7 +43,7 @@ export const usePromo = () => {
     setIsDialogOpen(true);
   };
 
-  const handleEdit = (item: Promo) => {
+  const handleEdit = React.useCallback((item: Promo) => {
     const { banner_url, used_count, ...promoData } = item;
     setNewPromo({
       ...promoData,
@@ -55,7 +55,7 @@ export const usePromo = () => {
     });
     setPreviewImage(item.banner_url || null);
     setIsDialogOpen(true);
-  };
+  }, []);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -91,9 +91,12 @@ export const usePromo = () => {
     setIsDialogOpen(false);
   };
 
-  const handleToggleStatus = async (item: Promo) => {
-    await toggleStatusMutation.mutateAsync({ id: item.id, is_active: !item.is_active });
-  };
+  const handleToggleStatus = React.useCallback(
+    async (item: Promo) => {
+      await toggleStatusMutation.mutateAsync({ id: item.id, is_active: !item.is_active });
+    },
+    [toggleStatusMutation]
+  );
 
   const columns: DataTableColumn<Promo>[] = useMemo(
     () => [
@@ -207,7 +210,7 @@ export const usePromo = () => {
         ),
       },
     ],
-    []
+    [handleEdit, handleToggleStatus]
   );
 
   return {

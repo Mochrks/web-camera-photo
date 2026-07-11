@@ -55,7 +55,7 @@ export function SessionProvider({ children }: Readonly<{ children: React.ReactNo
       setTimeLeft(0);
       localStorage.removeItem("photobooth_session");
     }
-  }, [pathname]);
+  }, [pathname, isActive]);
 
   // Save to localStorage whenever state changes
   useEffect(() => {

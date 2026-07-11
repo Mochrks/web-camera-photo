@@ -86,33 +86,33 @@ export const PackageUI = ({
             </div>
 
             {isLoading ? (
-              <div className="flex flex-wrap justify-center gap-8 w-full max-w-6xl">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-6xl">
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className="w-full md:w-[350px] h-[440px] rounded-3xl p-8 bg-white/5 border border-white/10 flex flex-col"
+                    className="w-full h-[440px] rounded-3xl p-8 bg-neutral-100/50 dark:bg-white/5 border border-neutral-200 dark:border-white/10 flex flex-col animate-pulse"
                   >
                     <div className="flex items-center gap-3 mb-6">
-                      <Skeleton className="w-10 h-10 rounded-2xl bg-white/10" />
-                      <Skeleton className="h-4 w-24 bg-white/10" />
+                      <Skeleton className="w-10 h-10 rounded-2xl bg-neutral-200 dark:bg-white/20" />
+                      <Skeleton className="h-4 w-24 bg-neutral-200 dark:bg-white/20" />
                     </div>
                     <div className="space-y-4 flex-1">
-                      <Skeleton className="h-10 w-3/4 bg-white/10" />
+                      <Skeleton className="h-10 w-3/4 bg-neutral-200 dark:bg-white/20" />
                       <div className="space-y-2">
-                        <Skeleton className="h-4 w-full bg-white/10" />
-                        <Skeleton className="h-4 w-2/3 bg-white/10" />
+                        <Skeleton className="h-4 w-full bg-neutral-200 dark:bg-white/20" />
+                        <Skeleton className="h-4 w-2/3 bg-neutral-200 dark:bg-white/20" />
                       </div>
-                      <Skeleton className="h-12 w-1/2 bg-white/10 mt-6" />
+                      <Skeleton className="h-12 w-1/2 bg-neutral-200 dark:bg-white/20 mt-6" />
                     </div>
-                    <div className="pt-6 border-t border-white/10 flex justify-between items-center">
-                      <Skeleton className="h-4 w-16 bg-white/10" />
-                      <Skeleton className="h-4 w-20 bg-white/10" />
+                    <div className="pt-6 border-t border-neutral-200 dark:border-white/10 flex justify-between items-center">
+                      <Skeleton className="h-4 w-16 bg-neutral-200 dark:bg-white/20" />
+                      <Skeleton className="h-4 w-20 bg-neutral-200 dark:bg-white/20" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="flex flex-wrap justify-center gap-8 w-full max-w-6xl">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-6xl">
                 {packages.map((pkg) => {
                   const isPopular = pkg.id === 2; // "Pro Moment" is typically ID 2 in the user's example
                   return (
@@ -120,9 +120,9 @@ export const PackageUI = ({
                       key={pkg.id}
                       type="button"
                       onClick={() => handleSelectPackage(pkg)}
-                      className={`text-left relative cursor-pointer group rounded-3xl p-8 border backdrop-blur-md transition-all duration-300 w-full md:w-[350px] shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                      className={`text-left relative cursor-pointer group rounded-3xl p-8 border backdrop-blur-md transition-all duration-300 w-full outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                         isPopular
-                          ? "bg-indigo-600/10 border-indigo-500 shadow-[0_0_50px_rgba(99,102,241,0.2)]"
+                          ? "bg-indigo-600/10 border-indigo-500"
                           : "bg-white/5 border-white/10 hover:border-white/30 hover:bg-white/10"
                       }`}
                     >
@@ -264,7 +264,7 @@ export const PackageUI = ({
                 <Button
                   onClick={handlePayment}
                   disabled={!customerName || isProcessing}
-                  className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-lg uppercase tracking-wider rounded-xl shadow-[0_0_30px_rgba(79,70,229,0.3)] transition-all active:scale-95 group"
+                  className="w-full h-14 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-lg uppercase tracking-wider rounded-xl transition-all active:scale-95 group"
                 >
                   {isProcessing ? (
                     <span className="animate-pulse">Processing...</span>

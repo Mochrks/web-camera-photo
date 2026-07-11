@@ -184,7 +184,7 @@ export function FilterUI({
           <Button
             onClick={handleAddFilter}
             disabled={isSaving}
-            className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-lg shadow-indigo-200 dark:shadow-none gap-2 font-bold transition-all active:scale-95 disabled:opacity-50"
+            className="w-full h-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl gap-2 font-bold transition-all active:scale-95 disabled:opacity-50"
           >
             {submitButtonContent}
           </Button>
