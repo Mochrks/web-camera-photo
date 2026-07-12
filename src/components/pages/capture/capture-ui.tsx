@@ -126,7 +126,7 @@ export const CaptureUI = ({
                 setSelectedLayout(null);
               }}
               onCapturedImages={handleCapturedImages}
-              requiredPhotos={requiredPhotos}
+              requiredPhotos={retakeIndex !== null ? 1 : requiredPhotos}
             />
           </div>
         )}
@@ -176,10 +176,16 @@ export const CaptureUI = ({
                   <Button
                     size="lg"
                     onClick={handleFinish}
-                    disabled={isUploading}
+                    disabled={isUploading || !finalImage}
                     className="w-full h-20 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xl tracking-tight uppercase flex items-center justify-center gap-4 shadow-[0_0_50px_rgba(79,70,229,0.3)] border border-indigo-400/20 group disabled:opacity-70"
                   >
-                    <span>{isUploading ? "GENERATING..." : "FINISH & GENERATE"}</span>
+                    <span>
+                      {isUploading
+                        ? "GENERATING..."
+                        : !finalImage
+                          ? "PROCESSING LAYOUT..."
+                          : "FINISH & GENERATE"}
+                    </span>
                     {isUploading ? (
                       <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
@@ -305,6 +311,7 @@ export const CaptureUI = ({
 
             <Confetti
               ref={confettiRef}
+              manualstart={true}
               className="absolute left-0 top-0 z-0 size-full pointer-events-none"
               onMouseEnter={() => confettiRef.current?.fire({})}
             />

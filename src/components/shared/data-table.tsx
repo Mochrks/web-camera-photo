@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import Image from "next/image";
 import { useDebounce } from "@/hooks/use-global";
+import { DataTableSkeleton } from "./data-table-skeleton";
 
 export interface DataTableColumn<T> {
   readonly header: string;
@@ -92,16 +93,7 @@ export function DataTable<T extends { id: string | number }>({
 
   const renderTableContent = () => {
     if (isLoading) {
-      return (
-        <TableRow>
-          <TableCell colSpan={columns.length} className="h-64 text-center text-neutral-400">
-            <div className="flex flex-col items-center justify-center gap-2">
-              <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
-              <span className="text-sm font-medium">Loading Data...</span>
-            </div>
-          </TableCell>
-        </TableRow>
-      );
+      return <DataTableSkeleton columnCount={columns.length} />;
     }
 
     if (data.length === 0) {

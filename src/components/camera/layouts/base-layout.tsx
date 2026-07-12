@@ -13,11 +13,12 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
   draw,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const lastImagesRef = useRef<string>("");
+  const prevImagesRef = useRef<string[] | null>(null);
 
   useEffect(() => {
-    const imagesKey = JSON.stringify(images);
-    if (canvasRef.current && images.length > 0 && lastImagesRef.current !== imagesKey) {
+    const hasImagesChanged = images !== prevImagesRef.current;
+
+    if (canvasRef.current && images.length > 0 && hasImagesChanged) {
       const canvas = canvasRef.current;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
@@ -26,11 +27,16 @@ export const BaseLayout: React.FC<BaseLayoutProps> = ({
       canvas.height = height;
 
       const render = async () => {
-        await draw(ctx, canvas);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
-        onSave(dataUrl);
-        lastImagesRef.current = imagesKey;
+        try {
+          await draw(ctx, canvas);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.95);
+          onSave(dataUrl);
+          prevImagesRef.current = images;
+        } catch (error) {
+          console.error("Error generating layout:", error);
+        }
       };
+
       render();
     }
   }, [images, onSave, width, height, draw]);

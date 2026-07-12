@@ -41,6 +41,59 @@ export const useCapture = () => {
     }
   }, [isActive, router]);
 
+  // Fireworks Confetti Effect when generation finishes
+  useEffect(() => {
+    if (isFinished && finalImage) {
+      const duration = 6000;
+      const animationEnd = Date.now() + duration;
+      const defaults = {
+        startVelocity: 35,
+        spread: 360,
+        ticks: 300,
+        zIndex: 0,
+        gravity: 0.7,
+        scalar: 1.2,
+      };
+
+      const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+
+      const interval: NodeJS.Timeout = setInterval(function () {
+        const timeLeft = animationEnd - Date.now();
+
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+
+        const particleCount = 80 * (timeLeft / duration);
+        // 1. Fireworks from left
+        confettiRef.current?.fire({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+        });
+
+        // 2. Fireworks from right
+        confettiRef.current?.fire({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+        });
+
+        // 3. Falling from top to bottom
+        confettiRef.current?.fire({
+          ...defaults,
+          particleCount: particleCount * 1.5, // slightly more for top
+          startVelocity: 5,
+          gravity: 0.5,
+          ticks: 400,
+          origin: { x: Math.random(), y: -0.1 },
+        });
+      }, 250);
+
+      return () => clearInterval(interval);
+    }
+  }, [isFinished, finalImage]);
+
   const handleLayoutSelect = useCallback((layoutId: number, count: number) => {
     setSelectedLayout(layoutId);
     setRequiredPhotos(count);

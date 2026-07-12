@@ -17,29 +17,34 @@ interface SessionContextType {
 const SessionContext = createContext<SessionContextType | undefined>(undefined);
 
 export function SessionProvider({ children }: Readonly<{ children: React.ReactNode }>) {
-  // Helper to get initial state from localStorage
-  const getInitialState = () => {
-    if (typeof window === "undefined") return null;
+  const isStartingSession = React.useRef(false);
+  const isHydrated = React.useRef(false);
+
+  const [isActive, setIsActive] = useState<boolean>(false);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [packageName, setPackageName] = useState<string | null>(null);
+  const [customerName, setCustomerName] = useState<string | null>(null);
+  const [timeLeft, setTimeLeft] = useState<number>(0);
+
+  // Hydrate from localStorage on client side only to prevent hydration mismatch
+  useEffect(() => {
+    isHydrated.current = true;
     const saved = localStorage.getItem("photobooth_session");
-    if (!saved) return null;
-    try {
-      const parsed = JSON.parse(saved);
-      if (parsed.isActive && parsed.timeLeft > 0) return parsed;
-    } catch (e) {
-      console.error("Failed to parse session", e);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.isActive && parsed.timeLeft > 0) {
+          setIsActive(parsed.isActive);
+          setSessionId(parsed.sessionId ?? null);
+          setPackageName(parsed.packageName ?? null);
+          setCustomerName(parsed.customerName ?? null);
+          setTimeLeft(parsed.timeLeft);
+        }
+      } catch (e) {
+        console.error("Failed to parse session", e);
+      }
     }
-    return null;
-  };
-
-  const initialState = getInitialState();
-
-  const [isActive, setIsActive] = useState<boolean>(initialState?.isActive ?? false);
-  const [sessionId, setSessionId] = useState<string | null>(initialState?.sessionId ?? null);
-  const [packageName, setPackageName] = useState<string | null>(initialState?.packageName ?? null);
-  const [customerName, setCustomerName] = useState<string | null>(
-    initialState?.customerName ?? null
-  );
-  const [timeLeft, setTimeLeft] = useState<number>(initialState?.timeLeft ?? 0);
+  }, []);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -48,12 +53,17 @@ export function SessionProvider({ children }: Readonly<{ children: React.ReactNo
   // This ensures a fresh start for new users
   useEffect(() => {
     if ((pathname === "/" || pathname === "/package") && isActive) {
+      if (isStartingSession.current) {
+        return;
+      }
       setIsActive(false);
       setSessionId(null);
       setPackageName(null);
       setCustomerName(null);
       setTimeLeft(0);
       localStorage.removeItem("photobooth_session");
+    } else if (pathname === "/capture" && isStartingSession.current) {
+      isStartingSession.current = false;
     }
   }, [pathname, isActive]);
 
@@ -100,6 +110,7 @@ export function SessionProvider({ children }: Readonly<{ children: React.ReactNo
   }, [isActive, timeLeft, pathname, router]);
 
   const startSession = (id: string, pkg: string, name: string, durationInSeconds: number) => {
+    isStartingSession.current = true;
     setSessionId(id);
     setPackageName(pkg);
     setCustomerName(name);
