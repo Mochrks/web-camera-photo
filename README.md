@@ -23,7 +23,7 @@ The project follows a strict **Modular Architecture (Hook + UI + Index)**, ensur
 
 ##  Key Features
 
-### 📷 Studio Experience
+###  Studio Experience
 
 - **High-Fidelity Capture**: Real-time webcam integration with countdown timers, flash effects, and grid support.
 - **20+ Designer Layouts**: A wide variety of templates ranging from "Wedding Elegance" to "Neo Tokyo" and "Spotify Viral".
