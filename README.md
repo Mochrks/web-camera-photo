@@ -13,7 +13,7 @@
 
 ---
 
-## 🌟 Overview
+##  Overview
 
 **Premium Web Photobooth Studio** is a high-performance, enterprise-grade web application built with **Next.js 13.5**. It offers a complete digital studio experience, from high-fidelity camera capture and advanced photo editing to a comprehensive CMS administration panel.
 
@@ -21,7 +21,7 @@ The project follows a strict **Modular Architecture (Hook + UI + Index)**, ensur
 
 ---
 
-## 🚀 Key Features
+##  Key Features
 
 ### 📷 Studio Experience
 
@@ -32,13 +32,13 @@ The project follows a strict **Modular Architecture (Hook + UI + Index)**, ensur
   - **Adjustments**: Precise control over Brightness, Contrast, Saturation, Sharpness, Vignette, and more.
 - **Live Preview**: Real-time canvas rendering of selected layouts and effects.
 
-### 💼 Management (CMS)
+###  Management (CMS)
 
 - **Interactive Dashboard**: Real-time analytics and system status.
 - **Content Control**: Manage active filters, frames, and promotional carousels.
 - **User Management**: Comprehensive administration of system users and permissions.
 
-### 🎨 Visual & UX
+###  Visual & UX
 
 - **Luxury Aesthetics**: Built with **Aceternity UI** and **Tailwind CSS** for a premium, dark-mode focused design.
 - **Micro-interactions**: Smooth transitions and animations powered by **Framer Motion**.
@@ -46,7 +46,7 @@ The project follows a strict **Modular Architecture (Hook + UI + Index)**, ensur
 
 ---
 
-## 🏗️ Technical Architecture
+##  Technical Architecture
 
 The project implements a modern **"Separation of Concerns"** pattern:
 
@@ -57,7 +57,7 @@ The project implements a modern **"Separation of Concerns"** pattern:
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 - **Core**: Next.js 13.5 (App Router), TypeScript 5.0
 - **State**: Redux Toolkit (RTK)
@@ -68,7 +68,7 @@ The project implements a modern **"Separation of Concerns"** pattern:
 
 ---
 
-## ⚙️ Setup & Installation
+##  Setup & Installation
 
 ### Prerequisites
 
@@ -101,7 +101,7 @@ The project implements a modern **"Separation of Concerns"** pattern:
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```text
 src/
